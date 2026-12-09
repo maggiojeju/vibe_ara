@@ -27,7 +27,32 @@ function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
 addEventListener("resize", size); size();
 flakes = Array.from({ length: 60 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2 + 1 }));
 
+// ===== 효과음 (소리 파일 없이 브라우저가 직접 만들어요) =====
+let ac;
+function tone(freq, start, dur, type = "sine", vol = 0.25, slideTo) {
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + start;
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function sound(kind) {
+  if (!ac) return;
+  if (kind === "gift") { tone(784, 0, 0.12, "triangle"); tone(1175, 0.08, 0.18, "triangle"); }          // 딩동! 밝고 경쾌하게
+  if (kind === "star") { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.06, 0.16, "triangle", 0.2)); } // 반짝반짝
+  if (kind === "bomb") {                                                                                  // 꽝!
+    tone(160, 0, 0.5, "sawtooth", 0.35, 40);
+    const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * 0.4, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const g = ac.createGain(); g.gain.value = 0.4; n.buffer = b; n.connect(g).connect(ac.destination); n.start();
+  }
+  if (kind === "miss") { tone(440, 0, 0.18, "sine", 0.18, 400); tone(370, 0.16, 0.32, "sine", 0.18, 300); } // 아이고~
+  if (kind === "over") { [523, 440, 349, 262].forEach((f, i) => tone(f, i * 0.18, 0.3, "triangle", 0.22)); }
+}
+
 function start() {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  ac.resume();
   sled = { x: W / 2, w: 90 }; items = []; score = 0; lives = 3; t = 0; playing = true; ui.style.display = "none";
 }
 document.getElementById("start").onclick = start;
@@ -56,12 +81,15 @@ function loop() {
       it.y += it.v;
       if (it.y > H - 95 && it.y < H - 45 && Math.abs(it.x - sled.x) < sled.w / 2) {
         it.hit = true;
-        if (it.kind === "🎁") score += 10; else if (it.kind === "⭐") score += 30; else lives--;
+        if (it.kind === "🎁") { score += 10; sound("gift"); }
+        else if (it.kind === "⭐") { score += 30; sound("star"); }
+        else { lives--; sound("bomb"); }
       }
+      if (!it.hit && it.y >= H && it.kind !== "💣") sound("miss");   // 선물을 놓쳤어요
     }
     items = items.filter(it => !it.hit && it.y < H);
     if (lives <= 0) {
-      playing = false; best = Math.max(best, score);
+      playing = false; best = Math.max(best, score); setTimeout(() => sound("over"), 400);
       ui.style.display = "flex";
       ui.querySelector("h1").textContent = "게임 끝! " + score + "점";
       ui.querySelector("p").innerHTML = "최고 점수 " + best + "점<br>한 번 더 도전해 볼까요?";

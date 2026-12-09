@@ -95,7 +95,7 @@ export const SLIDES = [
       <div class="col-span-2 flex flex-col gap-3">
         <div class="p-4 bg-[#0b2416] text-white rounded-2xl border-2 border-[#d4af37]">
           <div class="text-amber-300 font-black mb-1">💬 이런 프롬프트 한 번이면…</div>
-          <div data-copy class="p-3 bg-[#143d28] rounded-lg font-mono text-[14px] text-emerald-100 leading-relaxed">"방향키로 산타 썰매를 움직여 하늘에서 떨어지는 선물을 받는 게임을 HTML 파일 하나로 만들어줘. 선물은 +10점, 별은 +30점, 폭탄에 닿으면 하트가 하나 줄고 하트 3개를 다 잃으면 게임 끝. 밤하늘에 눈이 내리게 해줘."</div>
+          <div data-copy class="p-3 bg-[#143d28] rounded-lg font-mono text-[14px] text-emerald-100 leading-relaxed">"방향키로 산타 썰매를 움직여 하늘에서 떨어지는 선물을 받는 게임을 HTML 파일 하나로 만들어줘. 선물은 +10점, 별은 +30점, 폭탄에 닿으면 하트가 하나 줄고 하트 3개를 다 잃으면 게임 끝. 선물을 받으면 경쾌한 소리, 폭탄은 꽝, 선물을 놓치면 아쉬운 소리가 나게 해줘. 밤하늘에 눈이 내리게 해줘."</div>
         </div>
         ${box("👀 직접 해 보세요", "왼쪽 게임을 눌러 플레이! 학생 화면에서는 오른쪽에서 크게 열 수 있어요.", "bg-amber-50 border-amber-300")}
       </div>
