@@ -210,7 +210,7 @@ function demo(box) {
   box.append(
     el("h3", { class: "ph" }, "🎅 예시 게임 해 보기"),
     el("p", { class: "muted" }, "← → 키나 마우스로 썰매를 움직여요. 몇 점까지 갈 수 있나요?"),
-    el("div", { class: "demo-frame" }, el("iframe", { src: "examples/gift-catch.html", title: "예시 게임" })),
-    el("a", { class: "btn ghost w100", href: "examples/gift-catch.html", target: "_blank" }, "새 탭에서 크게 열기 ↗"),
+    el("div", { class: "demo-frame" }, el("iframe", { src: "examples/gift-catch.html?v=4", allow: "autoplay", title: "예시 게임" })),
+    el("a", { class: "btn ghost w100", href: "examples/gift-catch.html?v=4", target: "_blank" }, "새 탭에서 크게 열기 ↗"),
   );
 }

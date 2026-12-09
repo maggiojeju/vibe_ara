@@ -38,7 +38,7 @@ function tone(freq, start, dur, type = "sine", vol = 0.25, slideTo) {
 }
 function sound(kind) {
   if (!ac) return;
-  if (kind === "gift") { tone(784, 0, 0.12, "triangle"); tone(1175, 0.08, 0.18, "triangle"); }          // 딩동! 밝고 경쾌하게
+  if (kind === "gift") { tone(784, 0, 0.12, "square", 0.18); tone(1175, 0.08, 0.2, "square", 0.18); }          // 딩동! 밝고 경쾌하게
   if (kind === "star") { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.06, 0.16, "triangle", 0.2)); } // 반짝반짝
   if (kind === "bomb") {                                                                                  // 꽝!
     tone(160, 0, 0.5, "sawtooth", 0.35, 40);
@@ -50,9 +50,16 @@ function sound(kind) {
   if (kind === "over") { [523, 440, 349, 262].forEach((f, i) => tone(f, i * 0.18, 0.3, "triangle", 0.22)); }
 }
 
+// 화면을 처음 누르거나 키를 누를 때 소리를 켭니다 (브라우저 규칙: 사용자가 눌러야 소리가 날 수 있어요).
+function unlock() {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume(); } catch (e) {}
+}
+addEventListener("pointerdown", unlock, true);
+addEventListener("keydown", unlock, true);
+
 function start() {
-  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-  ac.resume();
+  unlock();
+  sound("gift");
   sled = { x: W / 2, w: 90 }; items = []; score = 0; lives = 3; t = 0; playing = true; ui.style.display = "none";
 }
 document.getElementById("start").onclick = start;

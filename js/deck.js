@@ -91,7 +91,7 @@ export const SLIDES = [
   S("demo", 1, "AI 마법 체험: 게임 한 판", `
     ${head("AI 마법 체험: 말 한마디로 게임이 될까?", "⏱️ 3분", "rose")}
     <div class="grid grid-cols-5 gap-4 my-auto items-stretch">
-      <div class="col-span-3 rounded-2xl overflow-hidden border-4 border-[#0f2b1d] bg-[#0b1d3a] h-[400px]"><iframe src="examples/gift-catch.html" class="w-full h-full" title="예시 게임"></iframe></div>
+      <div class="col-span-3 rounded-2xl overflow-hidden border-4 border-[#0f2b1d] bg-[#0b1d3a] h-[400px]"><iframe src="examples/gift-catch.html?v=4" allow="autoplay" class="w-full h-full" title="예시 게임"></iframe></div>
       <div class="col-span-2 flex flex-col gap-3">
         <div class="p-4 bg-[#0b2416] text-white rounded-2xl border-2 border-[#d4af37]">
           <div class="text-amber-300 font-black mb-1">💬 이런 프롬프트 한 번이면…</div>
