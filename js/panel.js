@@ -73,6 +73,7 @@ function lab(box, slide, ctx) {
   box.append(
     el("div", { class: "row" }, el("h3", { class: "ph" }, slide.act.lab === "clicker" ? "🎁 선물 공장 코드" : "🦌 루돌프 점프 코드"),
       el("button", { class: "btn ghost sm", onclick: () => { if (confirm("처음 코드로 되돌릴까요? 고친 내용은 사라져요.")) { ta.value = L.code; ctx.draft.set(key, L.code); run(); } } }, "↺ 처음 코드로"),
+      el("a", { class: "btn ghost sm", href: "https://wepplication.github.io/tools/colorPicker/", target: "_blank", rel: "noopener" }, "🎨 색상표"),
       el("button", { class: "btn ghost sm", onclick: () => openBig(ta.value) }, "⤢ 크게")),
     checks,
     el("div", { class: "lab-grid" }, ta, prev),

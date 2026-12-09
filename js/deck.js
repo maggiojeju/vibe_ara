@@ -174,7 +174,7 @@ export const SLIDES = [
   S("lab1", 1, "실습 ①: 선물 공장 클리커", `
     ${head("[코드 맛보기 ①] 산타의 선물 공장 클리커", "⏱️ 7분", "amber")}
     <div class="grid grid-cols-3 gap-3 my-auto">
-      ${box("미션 1 · 글자와 색 <span class='text-orange-600'>HTML·CSS</span>", "① <code>산타의 선물 공장</code>을 내 게임 이름으로<br>② <code>darkgreen</code>, <code>gold</code>, <code>crimson</code>을 다른 색으로<br><span class='text-[13px] text-gray-500'>색 예: red, pink, navy, skyblue, #ff69b4</span>", "bg-orange-50 border-orange-300")}
+      ${box("미션 1 · 글자와 색 <span class='text-orange-600'>HTML·CSS</span>", "① <code>산타의 선물 공장</code>을 내 게임 이름으로<br>② <code>darkgreen</code>, <code>gold</code>, <code>crimson</code>을 다른 색으로<br><span class='text-[13px] text-gray-500'>색 예: red, pink, navy, skyblue, #ff69b4 · 🎨 색상표: 오른쪽 위 [색상표] 버튼</span>", "bg-orange-50 border-orange-300")}
       ${box("미션 2 · 그림 바꾸기 <span class='text-orange-600'>HTML</span>", "③ <code>img/gift.svg</code>의 <b>gift</b>를 바꿔요<br><div class='flex gap-2 mt-2 text-[13px] text-center'>" + ["santa", "tree", "snowman", "rudolph", "cookie", "bell", "star", "socks", "bear"].map((n) => `<div><img src="img/${n}.svg" class="w-8 h-8 mx-auto">${n}</div>`).join("") + "</div>", "bg-white border-gray-200")}
       ${box("미션 3 · 숫자 규칙 <span class='text-yellow-600'>JavaScript</span>", "④ <code>const PLUS = 1;</code>의 1을 10으로 → 한 번에 10개씩!<br>⑤ 보너스: <code>GOAL</code>과 축하 메시지도 바꿔 보기", "bg-yellow-50 border-yellow-400")}
     </div>

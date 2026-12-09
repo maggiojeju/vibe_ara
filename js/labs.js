@@ -12,8 +12,8 @@ export const CLICKER = `<!DOCTYPE html>
     text-align: center;
     font-family: sans-serif;
   }
-  h1 { color: gold; font-size: 40px; }   /* ② 제목 색 */
-  #count { font-size: 72px; font-weight: bold; }
+  h1 { color: gold; font-size: 34px; }   /* ② 제목 색 */
+  #count { font-size: 60px; font-weight: bold; }
   button {
     background: crimson;       /* ② 버튼 색 */
     color: white;
@@ -22,7 +22,7 @@ export const CLICKER = `<!DOCTYPE html>
     border: none;
     border-radius: 16px;
   }
-  img { width: 130px; }
+  img { width: 110px; }
 </style>
 </head>
 <body>
