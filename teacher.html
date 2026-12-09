@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>🎄 크리스마스 AI 바이브 코딩 | 강사</title>
+<link rel="stylesheet" href="css/tw.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="teacher">
+<canvas id="snow" class="snow"></canvas>
+
+<div id="login" class="gate" hidden>
+  <div class="gate-card">
+    <div class="eyebrow">강사용 화면</div>
+    <h1>🎄 크리스마스 AI 바이브 코딩</h1>
+    <button id="login-btn" class="btn primary big w100">Google 계정으로 로그인</button>
+    <p id="lmsg" class="gmsg"></p>
+  </div>
+</div>
+
+<div id="tapp" class="tapp" hidden>
+  <header class="bar">
+    <span class="brand">🎄 AI 바이브 코딩</span>
+    <label class="clsbox">반 <select id="cls"></select></label>
+    <span id="joined" class="chip ghost"></span>
+    <span class="grow"></span>
+    <button data-go="0" class="btn sm emerald">1교시</button>
+    <button id="go2" class="btn sm rosebtn">2교시</button>
+    <a id="vlink" class="btn sm ghost" target="_blank">🏘️ 마을</a>
+    <button id="sideBtn" class="btn sm ghost">📋 관리(P)</button>
+    <button id="fsBtn" class="btn sm ghost">⛶ 전체화면(F)</button>
+  </header>
+  <div class="tmain">
+    <div class="tstage"><div class="card" id="stage"></div></div>
+    <aside id="side" class="side"></aside>
+  </div>
+  <footer class="bar">
+    <button id="prev" class="btn ghost">⬅️ 이전 (←)</button>
+    <span id="pos" class="pos gold-t"></span>
+    <button id="next" class="btn gold">다음 (→) ➡️</button>
+  </footer>
+</div>
+
+<div id="modal" class="modal" hidden><div class="modal-card"><div class="row"><b id="mtitle"></b><button id="mclose" class="btn ghost sm">닫기 ✕</button></div><div id="mbody" class="mbody panel"></div></div></div>
+<script type="module" src="js/teacher.js"></script>
+</body>
+</html>

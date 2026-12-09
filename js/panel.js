@@ -1,0 +1,216 @@
+// 학생 화면 오른쪽 활동 패널. 슬라이드의 act.type 에 따라 다른 활동을 그립니다.
+import { el, $, toast, copyText, errMsg, codeFrame, prepCode, cleanCode, debounce, confetti } from "./ui.js";
+import { CLICKER, RUNNER } from "./labs.js";
+import { classInfo } from "./config.js";
+import { db, auth, getDoc, setDoc, onSnapshot, serverTimestamp, quizRef, subRef, subCol } from "./fb.js";
+
+const LABS = {
+  clicker: { code: CLICKER, missions: ["① 제목·버튼 글자를 바꿨다", "② 배경·제목·버튼 색을 바꿨다", "③ 그림(gift)을 다른 그림으로 바꿨다", "④ PLUS를 바꿔 한 번에 여러 개씩 오르게 했다", "⑤ 보너스: GOAL과 축하 메시지를 바꿨다"] },
+  runner: { code: RUNNER, missions: ["① 배경색·게임판 테두리 색을 바꿨다", "② 안내 글자와 게임 오버 메시지를 바꿨다", "③ 주인공·장애물 이모지를 바꿨다", "④ POINT를 바꿔 점프 1번에 100점!", "⑤ SPEED를 바꿔 난이도 조절"] },
+};
+
+export const ICONS = ["🎄", "⛄", "🎁", "🦌", "🎅", "🍪", "🔔", "⭐", "🧦", "🛷", "🎮", "🐧"];
+
+// ctx: { cls, no, draft, sess(), slide, teacher }
+export function renderPanel(box, slide, ctx) {
+  box.innerHTML = "";
+  const t = slide.act?.type;
+  const fn = { quiz, lab, plan, prompt: plan, build, village, demo }[t];
+  if (!fn) return () => {};
+  return fn(box, slide, ctx) || (() => {});
+}
+
+// ---------- 퀴즈 ----------
+function quiz(box, slide, ctx) {
+  const qs = slide.act.qs;
+  const revealed = !!(ctx.sess().reveal || {})[slide.id];
+  let answers = {};
+  const list = el("div", { class: "space-y-3" });
+  box.append(el("h3", { class: "ph" }, revealed ? "✅ 정답 공개!" : "🧠 답을 골라요"), el("p", { class: "muted" }, revealed ? "틀린 문제는 해설을 읽어 봐요." : "선생님이 정답을 공개하기 전까지 답을 바꿀 수 있어요."), list);
+  const draw = () => {
+    list.innerHTML = "";
+    let right = 0;
+    qs.forEach((q, i) => {
+      const mine = answers[q.id];
+      if (revealed && mine === q.a) right++;
+      const card = el("div", { class: "qcard" }, el("div", { class: "qq" }, `Q${i + 1}. ${q.q}`));
+      const opts = el("div", { class: "qopts" });
+      q.c.forEach((c, j) => {
+        let cls = `qbtn k${j}`;
+        if (mine === j) cls += " picked";
+        if (revealed) cls += j === q.a ? " right" : mine === j ? " wrong" : " dim";
+        opts.append(el("button", { class: cls, disabled: revealed, onclick: () => pick(q.id, j) }, ["▲", "◆", "●", "■"][j] + " " + c));
+      });
+      card.append(opts);
+      if (revealed) card.append(el("div", { class: mine === q.a ? "why ok" : "why" }, (mine === q.a ? "⭕ 정답! " : mine == null ? "❔ 안 풀었어요. " : "❌ 아쉬워요. ") + q.why));
+      list.append(card);
+    });
+    if (revealed) { list.prepend(el("div", { class: "score-pill" }, `${qs.length}문제 중 ${right}개 정답 🎉`)); if (right === qs.length && !ctx.teacher) confetti(); }
+  };
+  async function pick(id, j) {
+    if (revealed) return;
+    answers[id] = j; draw();
+    if (ctx.teacher) return;
+    try { await setDoc(quizRef(ctx.cls, ctx.no), { no: String(ctx.no), at: serverTimestamp(), a: { [id]: j } }, { merge: true }); }
+    catch (e) { toast(errMsg(e)); }
+  }
+  draw();
+  if (!ctx.teacher) getDoc(quizRef(ctx.cls, ctx.no)).then((s) => { if (s.exists()) { answers = { ...(s.data().a || {}), ...answers }; draw(); } }).catch(() => {});
+}
+
+// ---------- 코드 실습 ----------
+function lab(box, slide, ctx) {
+  const L = LABS[slide.act.lab], key = "lab_" + slide.act.lab;
+  const ta = el("textarea", { class: "code", spellcheck: false, wrap: "off" });
+  ta.value = ctx.draft.get(key, L.code);
+  const prev = el("div", { class: "lab-prev" });
+  const run = () => { prev.innerHTML = ""; prev.append(codeFrame(ta.value, "run-frame")); };
+  const autorun = debounce(run, 600);
+  ta.addEventListener("input", () => { ctx.draft.set(key, ta.value); autorun(); });
+  ta.addEventListener("keydown", (e) => { if (e.key === "Tab") { e.preventDefault(); document.execCommand("insertText", false, "  "); } });
+  const done = ctx.draft.get(key + "_done", {});
+  const checks = el("div", { class: "missions" }, L.missions.map((m, i) => el("label", {}, el("input", { type: "checkbox", checked: !!done[i], onchange: (e) => { done[i] = e.target.checked; ctx.draft.set(key + "_done", { ...done }); if (Object.values(done).filter(Boolean).length === L.missions.length) confetti(); } }), " " + m)));
+  box.append(
+    el("div", { class: "row" }, el("h3", { class: "ph" }, slide.act.lab === "clicker" ? "🎁 선물 공장 코드" : "🦌 루돌프 점프 코드"),
+      el("button", { class: "btn ghost sm", onclick: () => { if (confirm("처음 코드로 되돌릴까요? 고친 내용은 사라져요.")) { ta.value = L.code; ctx.draft.set(key, L.code); run(); } } }, "↺ 처음 코드로"),
+      el("button", { class: "btn ghost sm", onclick: () => openBig(ta.value) }, "⤢ 크게")),
+    checks,
+    el("div", { class: "lab-grid" }, ta, prev),
+  );
+  run();
+}
+
+export function openBig(code, title = "미리보기") {
+  // 바깥 껍데기는 스크립트 없는 페이지, 코드는 그 안의 sandbox iframe에서만 실행됩니다.
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  const html = `<!doctype html><meta charset="utf-8"><title>${title}</title><base href="${location.href}"><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style><iframe sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock" srcdoc="${esc(prepCode(code))}"></iframe>`;
+  const w = open("", "_blank");
+  if (!w) { toast("팝업이 막혔어요. 주소창 오른쪽에서 팝업을 허용해 주세요"); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
+// ---------- 기획 / 내 프롬프트 ----------
+const PLAN = [
+  ["plan_name", "1. 게임 이름", "루돌프 굴뚝 점프"],
+  ["plan_hero", "2. 주인공·플레이어", "빨간 코 루돌프"],
+  ["plan_ctrl", "3. 조작 → 결과", "스페이스바로 점프해서 굴뚝을 피하기"],
+  ["plan_score", "4. 점수·끝나는 조건", "피할 때마다 10점, 부딪히면 게임 끝"],
+  ["plan_look", "5. 분위기·색", "밤하늘, 내리는 눈, 반짝이는 조명"],
+];
+const EXAMPLES = [
+  ["썰매 선물 받기", "산타 썰매", "방향키로 썰매를 좌우로 움직여 떨어지는 선물 받기", "선물 +10점, 폭탄에 닿으면 하트 -1, 하트 3개 다 잃으면 끝", "밤하늘, 눈, 빨강·초록"],
+  ["눈싸움 대작전", "눈덩이를 던지는 나", "창문에서 튀어나오는 엘프를 클릭해서 맞히기", "맞히면 +5점, 30초가 지나면 끝", "눈 덮인 마을, 하늘색·흰색"],
+  ["캐롤 리듬 게임", "엘프 밴드", "위에서 떨어지는 노트가 선에 닿을 때 D F J K 키 누르기", "정확하면 +100점, 5번 놓치면 끝", "반짝이는 무대 조명, 금색"],
+  ["산타 퀴즈 배틀", "두 명의 플레이어", "크리스마스 퀴즈가 나오면 Q키와 P키로 먼저 누른 사람이 답하기", "맞히면 +1점, 먼저 5점 얻으면 승리", "트리 장식, 빨강·금색"],
+];
+export function buildPrompt(get) {
+  const v = (k, d) => (get(k, "").trim() || d);
+  return `${v("plan_hero", "[주인공]")}이(가) 나오는 크리스마스 게임 '${v("plan_name", "[이름]")}'을 HTML 파일 하나로 만들어줘. ${v("plan_ctrl", "[조작 → 결과]")}. ${v("plan_score", "[점수·끝나는 조건]")}. 끝나면 점수와 [다시하기] 버튼을 보여줘. 그림 파일 없이 이모지와 도형으로 그리고, 디자인은 ${v("plan_look", "[분위기·색]")} 느낌으로 꾸며줘.`;
+}
+function plan(box, slide, ctx) {
+  const out = el("div", { class: "prompt-out" });
+  const upd = () => { out.textContent = buildPrompt(ctx.draft.get); };
+  const inputs = PLAN.map(([k, label, ex]) => {
+    const i = el("input", { class: "inp", value: ctx.draft.get(k), placeholder: "예: " + ex, maxlength: 120, oninput: (e) => { ctx.draft.set(k, e.target.value); upd(); } });
+    return el("label", { class: "fld" }, el("span", {}, label), i);
+  });
+  const fill = () => {
+    const ex = EXAMPLES[Math.floor(Math.random() * EXAMPLES.length)];
+    PLAN.forEach(([k], i) => { ctx.draft.set(k, ex[i]); inputs[i].querySelector("input").value = ex[i]; });
+    upd();
+  };
+  box.append(
+    el("h3", { class: "ph" }, slide.act.type === "prompt" ? "✨ 내 프롬프트" : "📝 3분 기획서"),
+    el("p", { class: "muted" }, slide.act.type === "prompt" ? "기획서를 고치면 프롬프트도 바뀌어요. 복사해서 제미나이에 붙여 넣어요." : "칸을 채우면 아래 프롬프트가 자동으로 완성돼요. 생각이 안 나면 [예시로 채우기]!"),
+    ...inputs,
+    el("div", { class: "row" }, el("b", {}, "🪄 완성된 프롬프트"), el("button", { class: "btn ghost sm", onclick: fill }, "🎲 예시로 채우기")),
+    out,
+    el("button", { class: "btn primary big w100", onclick: () => copyText(out.textContent) }, "📋 프롬프트 복사하기"),
+  );
+  upd();
+}
+
+// ---------- 제출 ----------
+function build(box, slide, ctx) {
+  const closed = () => !!ctx.sess().closed;
+  const ta = el("textarea", { class: "code tall", spellcheck: false, wrap: "off", placeholder: "제미나이 Canvas의 [코드]를 전부 복사해서 여기에 붙여 넣어요 (Ctrl+V)" });
+  ta.value = ctx.draft.get("code");
+  const prev = el("div", { class: "build-prev" }, el("div", { class: "empty" }, "코드를 붙이면 여기에 웹앱이 나와요"));
+  const run = () => {
+    const code = cleanCode(ta.value);
+    if (code !== ta.value) { ta.value = code; ctx.draft.set("code", code); }
+    prev.innerHTML = "";
+    prev.append(code ? codeFrame(code, "run-frame") : el("div", { class: "empty" }, "코드를 붙이면 여기에 웹앱이 나와요"));
+  };
+  ta.addEventListener("input", () => ctx.draft.set("code", ta.value));
+  ta.addEventListener("paste", () => setTimeout(() => { ctx.draft.set("code", ta.value); run(); }, 50));
+  const title = el("input", { class: "inp", maxlength: 30, placeholder: "게임 이름", value: ctx.draft.get("sub_title") || ctx.draft.get("plan_name"), oninput: (e) => ctx.draft.set("sub_title", e.target.value) });
+  const desc = el("input", { class: "inp", maxlength: 60, placeholder: "한 줄 소개 (예: 스페이스바로 점프! 굴뚝을 피해요)", value: ctx.draft.get("sub_desc"), oninput: (e) => ctx.draft.set("sub_desc", e.target.value) });
+  let icon = ctx.draft.get("sub_icon", ICONS[0]);
+  const icons = el("div", { class: "icons" }, ICONS.map((i) => el("button", { class: "ico" + (i === icon ? " on" : ""), onclick: (e) => { icon = i; ctx.draft.set("sub_icon", i); [...icons.children].forEach((b) => b.classList.toggle("on", b === e.currentTarget)); } }, i)));
+  const status = el("div", { class: "sub-status" });
+  const btn = el("button", { class: "btn primary big w100", onclick: submit }, "🏠 마을에 집 짓기 (제출)");
+  const myLink = `app.html?c=${encodeURIComponent(ctx.cls)}&n=${ctx.no}`;
+  async function submit() {
+    if (ctx.teacher) { toast("시연 화면에서는 제출되지 않아요"); return; }
+    if (closed()) { toast("제출이 마감됐어요"); return; }
+    const code = cleanCode(ta.value);
+    if (!/<\w/.test(code)) { toast("코드를 먼저 붙여 넣어 주세요"); return; }
+    if (code.length > 600000) { toast("코드가 너무 길어요. 제미나이에게 더 짧게 만들어 달라고 해 보세요"); return; }
+    if (!title.value.trim()) { title.focus(); toast("게임 이름을 적어 주세요"); return; }
+    btn.disabled = true; btn.textContent = "집 짓는 중…";
+    try {
+      await setDoc(subRef(ctx.cls, ctx.no), { no: String(ctx.no), title: title.value.trim().slice(0, 30), desc: desc.value.trim().slice(0, 60), icon, code, at: serverTimestamp() });
+      confetti(); toast("🏠 마을에 내 집이 생겼어요!");
+    } catch (e) { toast(errMsg(e)); }
+    btn.disabled = false; btn.textContent = "🏠 다시 제출하기 (덮어쓰기)";
+  }
+  box.append(
+    el("div", { class: "row" }, el("h3", { class: "ph" }, "🏗️ 내 웹앱 제출"), el("button", { class: "btn ghost sm", onclick: run }, "▶ 미리보기"), el("button", { class: "btn ghost sm", onclick: () => openBig(cleanCode(ta.value)) }, "⤢ 크게")),
+    el("div", { class: "build-grid" }, ta, prev),
+    el("label", { class: "fld" }, el("span", {}, "게임 이름"), title),
+    el("label", { class: "fld" }, el("span", {}, "한 줄 소개"), desc),
+    el("div", { class: "fld" }, el("span", {}, "우리 집 간판"), icons),
+    btn, status,
+  );
+  if (ta.value) run();
+  if (ctx.teacher) return;
+  const off = onSnapshot(subRef(ctx.cls, ctx.no), (s) => {
+    status.innerHTML = "";
+    if (s.exists()) {
+      btn.textContent = "🏠 다시 제출하기 (덮어쓰기)";
+      const d = s.data(), at = d.at?.toDate?.();
+      status.append(el("span", {}, `✅ 제출 완료${at ? " · " + at.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) : ""} `), el("a", { href: myLink, target: "_blank" }, "내 집 보러 가기 ↗"));
+    }
+    if (closed()) { btn.disabled = true; status.append(el("div", { class: "warn" }, "⛔ 선생님이 제출을 마감했어요")); }
+  }, () => {});
+  return off;
+}
+
+// ---------- 마을 ----------
+function village(box, slide, ctx) {
+  const url = `village.html?c=${encodeURIComponent(ctx.cls)}`;
+  const list = el("div", { class: "vlist" });
+  box.append(
+    el("h3", { class: "ph" }, `🏘️ ${classInfo(ctx.cls).name} 산타 마을`),
+    el("a", { class: "btn primary big w100", href: url, target: "_blank" }, "🗺️ 마을 지도 크게 열기 ↗"),
+    el("p", { class: "muted" }, "집을 누르면 친구의 웹페이지가 새 탭에서 열려요. 3곳 이상 방문하고 ❤️를 눌러 주세요!"),
+    list,
+  );
+  return onSnapshot(subCol(ctx.cls), (qs) => {
+    const items = qs.docs.map((d) => d.data()).sort((a, b) => +a.no - +b.no);
+    list.innerHTML = "";
+    if (!items.length) list.append(el("div", { class: "empty" }, "아직 지어진 집이 없어요 🚧"));
+    for (const it of items) list.append(el("a", { class: "vitem" + (String(it.no) === String(ctx.no) ? " mine" : ""), href: `app.html?c=${encodeURIComponent(ctx.cls)}&n=${it.no}`, target: "_blank" }, el("span", { class: "vi" }, it.icon || "🏠"), el("span", {}, el("b", {}, it.title || "제목 없음"), el("small", {}, `${it.no}번 · ${it.desc || ""}`))));
+  }, () => {});
+}
+
+// ---------- 예시 게임 ----------
+function demo(box) {
+  box.append(
+    el("h3", { class: "ph" }, "🎅 예시 게임 해 보기"),
+    el("p", { class: "muted" }, "← → 키나 마우스로 썰매를 움직여요. 몇 점까지 갈 수 있나요?"),
+    el("div", { class: "demo-frame" }, el("iframe", { src: "examples/gift-catch.html", title: "예시 게임" })),
+    el("a", { class: "btn ghost w100", href: "examples/gift-catch.html", target: "_blank" }, "새 탭에서 크게 열기 ↗"),
+  );
+}

@@ -1,0 +1,84 @@
+rules_version = '2';
+// 크리스마스 AI 바이브 코딩 수업 웹앱 보안 규칙
+// - 서버에는 이름을 저장하지 않습니다. 학생은 스스로 적은 반·번호로만 기록됩니다.
+// - 강사는 admins/{이메일} 문서가 있는 Google 계정입니다.
+// - 수업이 모두 끝나면 README의 '수업 후 잠그기' 규칙으로 바꿀 수 있습니다.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function isTeacher() {
+      return signed() && request.auth.token.get('email', '') != ''
+        && request.auth.token.get('email_verified', false) == true
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+    function memberPath() { return /databases/$(database)/documents/members/$(request.auth.uid); }
+    // 이 기기(익명 계정)가 입장할 때 적은 반·번호가 cls, no 와 같은가
+    function isMe(cls, no) {
+      return signed() && exists(memberPath())
+        && get(memberPath()).data.cls == cls && get(memberPath()).data.no == no;
+    }
+    function clsOk(c) { return c is string && c.matches('^[1-6]-[A-Z0-9]{1,2}$'); }
+    function noOk(n) { return n is string && n.matches('^[1-9][0-9]?$'); }
+    function sessPath(cls) { return /databases/$(database)/documents/sessions/$(cls); }
+    function notClosed(cls) { return !exists(sessPath(cls)) || get(sessPath(cls)).data.get('closed', false) != true; }
+
+    match /admins/{email} {
+      allow get: if signed() && request.auth.token.get('email', '') == email;
+      allow list, write: if false;
+    }
+
+    // 반별 진행 상태: 현재 슬라이드(current), 지금까지 연 슬라이드(max), 정답 공개(reveal), 제출 마감(closed)
+    match /sessions/{cls} {
+      allow read: if signed();
+      allow write: if isTeacher();
+    }
+
+    // 기기(익명 계정) → 반·번호
+    match /members/{uid} {
+      allow get: if signed() && (request.auth.uid == uid || isTeacher());
+      allow list: if isTeacher();
+      allow create, update: if signed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['cls', 'no', 'at'])
+        && clsOk(request.resource.data.cls) && noOk(request.resource.data.no);
+      allow delete: if isTeacher();
+    }
+
+    // 자동 저장(기획·실습 코드·붙여 넣은 코드): 본인과 강사만 봅니다.
+    match /drafts/{cls}/u/{no} {
+      allow read: if isTeacher() || isMe(cls, no);
+      allow create, update: if isMe(cls, no)
+        && request.resource.data.keys().hasOnly(['no', 't', 'at', 'f'])
+        && request.resource.data.no == no && request.resource.data.f is map;
+      allow delete: if isTeacher();
+    }
+
+    // 퀴즈 답: 본인과 강사만 봅니다.
+    match /quiz/{cls}/u/{no} {
+      allow read: if isTeacher() || isMe(cls, no);
+      allow create, update: if isMe(cls, no)
+        && request.resource.data.keys().hasOnly(['no', 'at', 'a'])
+        && request.resource.data.no == no && request.resource.data.a is map;
+      allow delete: if isTeacher();
+    }
+
+    // 제출 작품: 링크를 받은 사람은 누구나 봅니다(이름 없음). 본인만, 마감 전에만 제출합니다.
+    match /subs/{cls}/u/{no} {
+      allow read: if signed();
+      allow create, update: if isMe(cls, no) && notClosed(cls)
+        && request.resource.data.keys().hasOnly(['no', 'title', 'desc', 'icon', 'code', 'at'])
+        && request.resource.data.no == no
+        && request.resource.data.title is string && request.resource.data.title.size() <= 30
+        && request.resource.data.desc is string && request.resource.data.desc.size() <= 60
+        && request.resource.data.icon is string && request.resource.data.icon.size() <= 8
+        && request.resource.data.code is string && request.resource.data.code.size() <= 600000;
+      allow delete: if isTeacher();
+
+      // 좋아요: 한 사람(기기)당 한 번
+      match /likes/{uid} {
+        allow read: if signed();
+        allow create: if signed() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['at']);
+        allow delete: if (signed() && request.auth.uid == uid) || isTeacher();
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+/* 산타 추적기 마을처럼: 하늘 · 눈 덮인 언덕 · 불 켜진 집들 */
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font-family: 'Noto Sans KR', sans-serif; color: #1f2937; overflow-x: hidden;
+  background: linear-gradient(#5ec8f2 0%, #a7e3fa 45%, #e8f7ff 70%, #ffffff 100%); }
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+.vhead { position: relative; z-index: 2; text-align: center; padding: 22px 16px 6px; }
+.banner { display: inline-block; background: #d32f2f; color: #fff; padding: 10px 34px 14px; border-radius: 22px; box-shadow: 0 6px 0 #8e0000, 0 12px 30px rgba(0,0,0,.2); border: 4px solid #fff; }
+.banner .sub { font-size: 13px; font-weight: 700; opacity: .9; }
+.banner h1 { margin: 2px 0 0; font-size: clamp(24px, 4vw, 40px); font-weight: 900; letter-spacing: -1px; }
+.vstat { margin-top: 12px; display: flex; gap: 10px; justify-content: center; align-items: center; font-weight: 900; color: #0f3d5e; }
+.vstat button { font: inherit; font-size: 13px; border: 0; background: #fff; border-radius: 999px; padding: 5px 12px; cursor: pointer; box-shadow: 0 2px 0 #9cc9e0; }
+.vhint { margin: 8px auto 0; max-width: 640px; font-size: 14px; color: #1e4e6b; font-weight: 600; }
+.sleigh { position: fixed; top: 70px; left: -200px; font-size: 34px; z-index: 1; animation: fly 22s linear infinite; white-space: nowrap; }
+@keyframes fly { 0% { left: -220px; transform: translateY(0); } 50% { transform: translateY(-20px); } 100% { left: 110vw; transform: translateY(10px); } }
+
+.town { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 26px 22px; padding: 30px 24px 140px; max-width: 1300px; margin: 0 auto; }
+.house { position: relative; width: 120px; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; margin-top: var(--y); animation: pop .5s var(--d) both; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.roof { width: 0; height: 0; border-left: 66px solid transparent; border-right: 66px solid transparent; border-bottom: 48px solid var(--c); position: relative; filter: drop-shadow(0 3px 0 rgba(0,0,0,.15)); }
+.roof::after { content: ""; position: absolute; left: -58px; top: 38px; width: 116px; height: 12px; background: #fff; border-radius: 10px; }
+.body { position: relative; width: 104px; height: 82px; background: #fff7e8; border: 4px solid var(--c); border-top: 0; border-radius: 0 0 10px 10px; }
+.sign { position: absolute; left: 8px; top: 10px; font-size: 30px; }
+.win { position: absolute; right: 10px; top: 12px; width: 26px; height: 24px; background: #4b5563; border: 3px solid #fff; border-radius: 4px; }
+.door { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 24px; height: 36px; background: #7c4a1e; border-radius: 12px 12px 0 0; }
+.plate { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); background: #fff; color: var(--c); font-weight: 900; font-size: 13px; padding: 0 8px; border-radius: 999px; border: 2px solid var(--c); }
+.label { margin-top: 6px; text-align: center; font-size: 13px; line-height: 1.3; max-width: 130px; }
+.label b { display: block; background: #fff; padding: 2px 8px; border-radius: 10px; box-shadow: 0 2px 0 rgba(0,0,0,.08); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hearts { font-size: 12px; font-weight: 800; color: #d32f2f; }
+.house.lit .win { background: #ffd54f; box-shadow: 0 0 16px 4px rgba(255,213,79,.8); }
+.house.lit { cursor: pointer; transition: transform .15s; }
+.house.lit:hover { transform: translateY(-8px) scale(1.06); }
+.house.wip { filter: grayscale(.85); opacity: .6; }
+.house.wip .label span { color: #64748b; font-weight: 700; }
+.decor { font-size: 54px; align-self: flex-end; z-index: 2; }
+.hills { position: fixed; left: 0; right: 0; bottom: 0; height: 140px; z-index: 1; pointer-events: none;
+  background: radial-gradient(120% 140px at 20% 140px, #fff 60%, transparent 61%), radial-gradient(120% 160px at 85% 160px, #f1f8ff 60%, transparent 61%); }
+.msg { background: #fff; padding: 20px; border-radius: 16px; font-weight: 700; }

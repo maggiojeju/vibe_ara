@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 크리스마스 AI 바이브 코딩 | 학생</title>
+<link rel="stylesheet" href="css/tw.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="student">
+<canvas id="snow" class="snow"></canvas>
+
+<div id="gate" class="gate" hidden>
+  <form id="join" class="gate-card">
+    <div class="eyebrow">🎄 크리스마스 AI 바이브 코딩</div>
+    <h1>수업에 입장해요</h1>
+    <div class="gate-row">
+      <label>반<select id="jcls" required></select></label>
+      <label>번호<input id="jno" type="number" min="1" max="60" inputmode="numeric" required placeholder="7"></label>
+    </div>
+    <p class="muted">이름은 적지 않아요. 반과 번호만으로 내 작업이 저장돼요.</p>
+    <button class="btn primary big w100" type="submit">입장하기 ➡️</button>
+    <p id="gmsg" class="gmsg"></p>
+  </form>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="bar">
+    <span class="brand">🎄 AI 바이브 코딩</span>
+    <button id="me" class="chip" title="반·번호를 잘못 적었으면 눌러서 바꿔요"></button>
+    <span id="save" class="save"></span>
+    <nav class="nav">
+      <button id="prev" class="btn ghost">⬅️ 이전</button>
+      <span id="pos" class="pos"></span>
+      <button id="next" class="btn ghost">다음 ➡️</button>
+      <button id="now" class="btn gold" hidden>현재 화면으로 ⏩</button>
+    </nav>
+  </header>
+  <p id="behind" class="behind" hidden>지난 화면을 보고 있어요. 다 봤으면 [현재 화면으로]를 눌러요.</p>
+  <main id="main" class="smain">
+    <div class="card" id="stage"></div>
+    <section id="panel" class="panel" hidden></section>
+  </main>
+</div>
+<script type="module" src="js/student.js"></script>
+</body>
+</html>

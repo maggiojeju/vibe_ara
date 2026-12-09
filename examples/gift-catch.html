@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산타 썰매 선물 받기</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1d3a; font-family: sans-serif; overflow: hidden; touch-action: none; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #ui { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; }
+  #ui h1 { font-size: 34px; margin: 0 0 6px; color: #ffd54f; text-shadow: 0 3px 0 #b71c1c; }
+  #ui p { margin: 4px 0 14px; font-size: 15px; opacity: .9; }
+  #ui button { font-size: 20px; font-weight: bold; padding: 12px 28px; border: 0; border-radius: 14px; background: #e53935; color: #fff; cursor: pointer; box-shadow: 0 5px 0 #8e0000; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <h1>🎅 산타 썰매 선물 받기</h1>
+  <p>← → 키나 마우스로 썰매를 움직여요<br>🎁 +10점 · ⭐ +30점 · 💣 하트 -1</p>
+  <button id="start">시작하기</button>
+</div>
+<script>
+const cv = document.getElementById("c"), g = cv.getContext("2d"), ui = document.getElementById("ui");
+let W, H, sled, items, flakes, score, lives, best = 0, t, playing = false, keys = {};
+function size() { W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener("resize", size); size();
+flakes = Array.from({ length: 60 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2 + 1 }));
+
+function start() {
+  sled = { x: W / 2, w: 90 }; items = []; score = 0; lives = 3; t = 0; playing = true; ui.style.display = "none";
+}
+document.getElementById("start").onclick = start;
+addEventListener("keydown", e => keys[e.key] = true);
+addEventListener("keyup", e => keys[e.key] = false);
+addEventListener("pointermove", e => { if (playing) sled.x = e.clientX; });
+
+function spawn() {
+  const r = Math.random();
+  const kind = r < 0.68 ? "🎁" : r < 0.78 ? "⭐" : "💣";
+  items.push({ x: 30 + Math.random() * (W - 60), y: -30, v: 2.2 + Math.random() * 1.5 + t / 1800, kind });
+}
+
+function loop() {
+  g.fillStyle = "#0b1d3a"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#fff";
+  for (const f of flakes) { g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); f.y += f.r * 0.6; if (f.y > H) { f.y = 0; f.x = Math.random() * W; } }
+  g.fillStyle = "#e8f1ff"; g.fillRect(0, H - 40, W, 40);
+  if (playing) {
+    t++;
+    if (keys.ArrowLeft) sled.x -= 9;
+    if (keys.ArrowRight) sled.x += 9;
+    sled.x = Math.max(45, Math.min(W - 45, sled.x));
+    if (t % Math.max(14, 40 - Math.floor(t / 300)) === 0) spawn();
+    for (const it of items) {
+      it.y += it.v;
+      if (it.y > H - 95 && it.y < H - 45 && Math.abs(it.x - sled.x) < sled.w / 2) {
+        it.hit = true;
+        if (it.kind === "🎁") score += 10; else if (it.kind === "⭐") score += 30; else lives--;
+      }
+    }
+    items = items.filter(it => !it.hit && it.y < H);
+    if (lives <= 0) {
+      playing = false; best = Math.max(best, score);
+      ui.style.display = "flex";
+      ui.querySelector("h1").textContent = "게임 끝! " + score + "점";
+      ui.querySelector("p").innerHTML = "최고 점수 " + best + "점<br>한 번 더 도전해 볼까요?";
+      document.getElementById("start").textContent = "다시 하기";
+    }
+  }
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.font = "34px serif";
+  for (const it of items || []) g.fillText(it.kind, it.x, it.y);
+  if (sled) { g.font = "52px serif"; g.fillText("🛷", sled.x, H - 70); g.font = "30px serif"; g.fillText("🎅", sled.x - 8, H - 96); }
+  if (playing) {
+    g.textAlign = "left"; g.font = "bold 22px sans-serif"; g.fillStyle = "#ffd54f";
+    g.fillText("점수 " + score, 16, 26);
+    g.textAlign = "right"; g.fillText("❤️".repeat(lives), W - 16, 26);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
