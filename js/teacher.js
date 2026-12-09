@@ -62,7 +62,7 @@ function setClass(id) {
   T.key = "";
   T.offs.push(onSnapshot(sessRef(T.cls), (s) => {
     T.sess = s.exists() ? { current: 0, max: 0, ...s.data() } : { current: 0, max: 0 };
-    T.cur = T.sess.current || 0;
+    if (!T.preview) T.cur = T.sess.current || 0;
     render();
   }, (e) => toast(errMsg(e))));
   T.offs.push(onSnapshot(query(collection(db, "members"), where("cls", "==", T.cls)), (qs) => {
@@ -77,6 +77,7 @@ function setClass(id) {
 async function push(i, extra = {}) {
   if (i < 0 || i >= SLIDES.length) return;
   T.cur = i; render();
+  if (T.preview) return; // 미리보기: 학생 화면에는 보내지 않음
   try { await setDoc(sessRef(T.cls), { current: i, max: Math.max(T.sess.max || 0, i), at: serverTimestamp(), ...extra }, { merge: true }); }
   catch (e) { toast(errMsg(e)); }
 }
@@ -84,7 +85,7 @@ const setSess = (data) => setDoc(sessRef(T.cls), { ...data, at: serverTimestamp(
 
 function render() {
   const s = SLIDES[T.cur];
-  $("#pos").textContent = `${T.cur + 1} / ${SLIDES.length} · ${s.part}교시 · ${classInfo(T.cls).name}`;
+  $("#pos").textContent = `${T.preview ? "👀 미리보기 · " : ""}${T.cur + 1} / ${SLIDES.length} · ${s.part}교시 · ${classInfo(T.cls).name}`;
   $("#prev").disabled = T.cur <= 0;
   $("#next").disabled = T.cur >= SLIDES.length - 1;
   if (T.key !== s.id) { T.key = s.id; renderSlide(T.stage, s, { teacher: true, cls: T.cls }); }
@@ -156,6 +157,13 @@ function side() {
 
   // 4) 도구
   box.append(el("div", { class: "sbox" }, el("div", { class: "sh" }, "도구"),
+    el("button", { class: "btn w100 " + (T.preview ? "gold" : "ghost"), onclick: () => {
+      T.preview = !T.preview;
+      if (!T.preview) { T.cur = T.sess.current || 0; T.key = ""; }
+      document.body.classList.toggle("previewing", !!T.preview); render();
+    } }, T.preview ? "👀 미리보기 끝내기 (학생 화면 위치로 돌아가기)" : "👀 미리보기 모드 (학생에게 안 보내고 넘겨 보기)"),
+    el("p", { class: "muted" }, `학생에게 열린 슬라이드: ${(T.sess.max || 0) + 1}장까지 · 현재 ${(T.sess.current || 0) + 1}장`),
+    el("button", { class: "btn ghost w100", onclick: () => setSess({ max: T.sess.current || 0 }) }, "🔒 학생이 보고 있는 화면 뒤는 다시 잠그기"),
     el("button", { class: "btn ghost w100", onclick: () => { if (confirm(`${classInfo(T.cls).name} 진도를 처음으로 되돌릴까요? (학생 작품·저장 내용은 지워지지 않아요)`)) setDoc(sessRef(T.cls), { current: 0, max: 0, reveal: {}, closed: false, at: serverTimestamp() }).catch((e) => toast(errMsg(e))); } }, "↺ 이 반 진도 처음으로"),
     el("button", { class: "btn ghost w100", onclick: () => signOut(auth) }, "로그아웃")));
 }
