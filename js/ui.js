@@ -67,7 +67,7 @@ export function renderSlide(root, slide, ctx = {}) {
 }
 
 // ---- 학생 코드 실행: sandbox iframe (같은 출처 아님 → 우리 사이트 로그인·데이터에 접근 못 함) ----
-export const SANDBOX = "allow-scripts allow-forms allow-modals allow-pointer-lock";
+export const SANDBOX = "allow-scripts allow-forms allow-modals allow-pointer-lock allow-downloads";
 // sandbox 안에서는 localStorage가 막혀 '최고 점수 저장' 같은 코드가 멈추므로, 임시 저장소로 바꿔 줍니다.
 const SHIM = `<script>(function(){try{window.localStorage.getItem("x")}catch(e){var m={},s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s,configurable:true});Object.defineProperty(window,"sessionStorage",{value:s,configurable:true})}catch(_){}}})();<\/script>`;
 export function prepCode(code) {

@@ -84,7 +84,7 @@ function lab(box, slide, ctx) {
 export function openBig(code, title = "미리보기") {
   // 바깥 껍데기는 스크립트 없는 페이지, 코드는 그 안의 sandbox iframe에서만 실행됩니다.
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-  const html = `<!doctype html><meta charset="utf-8"><title>${title}</title><base href="${location.href}"><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style><iframe sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock" srcdoc="${esc(prepCode(code))}"></iframe>`;
+  const html = `<!doctype html><meta charset="utf-8"><title>${title}</title><base href="${location.href}"><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style><iframe sandbox="allow-scripts allow-forms allow-modals allow-pointer-lock allow-downloads" srcdoc="${esc(prepCode(code))}"></iframe>`;
   const w = open("", "_blank");
   if (!w) { toast("팝업이 막혔어요. 주소창 오른쪽에서 팝업을 허용해 주세요"); return; }
   w.document.open(); w.document.write(html); w.document.close();
@@ -92,43 +92,63 @@ export function openBig(code, title = "미리보기") {
 
 // ---------- 기획 / 내 프롬프트 ----------
 const PLAN = [
-  ["plan_name", "1. 게임 이름", "루돌프 굴뚝 점프"],
-  ["plan_hero", "2. 주인공·플레이어", "빨간 코 루돌프"],
-  ["plan_ctrl", "3. 조작 → 결과", "스페이스바로 점프해서 굴뚝을 피하기"],
-  ["plan_score", "4. 점수·끝나는 조건", "피할 때마다 10점, 부딪히면 게임 끝"],
-  ["plan_look", "5. 분위기·색", "밤하늘, 내리는 눈, 반짝이는 조명"],
+  ["plan_name", "1. 웹앱 이름", "루돌프 굴뚝 점프", "마니또 선물 추천기"],
+  ["plan_hero", "2. 주인공·플레이어", "빨간 코 루돌프", "선물이 고민인 중학생", "2. 누가 쓰나요 (사용자)"],
+  ["plan_ctrl", "3. 조작 → 결과", "스페이스바로 점프해서 굴뚝을 피하기", "예산과 취향을 고르면 선물 3개를 추천", "3. 입력·선택 → 결과"],
+  ["plan_score", "4. 점수·끝나는 조건", "피할 때마다 10점, 부딪히면 게임 끝", "추천마다 이유 한 줄, [다른 추천] 버튼", "4. 결과 화면·추가 기능"],
+  ["plan_look", "5. 분위기·색", "밤하늘, 내리는 눈, 반짝이는 조명", "빨강·초록, 리본과 반짝이"],
 ];
 const EXAMPLES = [
-  ["썰매 선물 받기", "산타 썰매", "방향키로 썰매를 좌우로 움직여 떨어지는 선물 받기", "선물 +10점, 폭탄에 닿으면 하트 -1, 하트 3개 다 잃으면 끝", "밤하늘, 눈, 빨강·초록"],
-  ["눈싸움 대작전", "눈덩이를 던지는 나", "창문에서 튀어나오는 엘프를 클릭해서 맞히기", "맞히면 +5점, 30초가 지나면 끝", "눈 덮인 마을, 하늘색·흰색"],
-  ["캐롤 리듬 게임", "엘프 밴드", "위에서 떨어지는 노트가 선에 닿을 때 D F J K 키 누르기", "정확하면 +100점, 5번 놓치면 끝", "반짝이는 무대 조명, 금색"],
-  ["산타 퀴즈 배틀", "두 명의 플레이어", "크리스마스 퀴즈가 나오면 Q키와 P키로 먼저 누른 사람이 답하기", "맞히면 +1점, 먼저 5점 얻으면 승리", "트리 장식, 빨강·금색"],
+  ["game", "썰매 선물 받기", "산타 썰매", "방향키로 썰매를 좌우로 움직여 떨어지는 선물 받기", "선물 +10점, 폭탄에 닿으면 하트 -1, 하트 3개 다 잃으면 끝", "밤하늘, 눈, 빨강·초록"],
+  ["game", "눈싸움 대작전", "눈덩이를 던지는 나", "창문에서 튀어나오는 엘프를 클릭해서 맞히기", "맞히면 +5점, 30초가 지나면 끝", "눈 덮인 마을, 하늘색·흰색"],
+  ["game", "캐롤 리듬 게임", "엘프 밴드", "위에서 떨어지는 노트가 선에 닿을 때 D F J K 키 누르기", "정확하면 +100점, 5번 놓치면 끝", "반짝이는 무대 조명, 금색"],
+  ["game", "산타 퀴즈 배틀", "두 명의 플레이어", "크리스마스 퀴즈가 나오면 Q키와 P키로 먼저 누른 사람이 답하기", "맞히면 +1점, 먼저 5점 얻으면 승리", "트리 장식, 빨강·금색"],
+  ["app", "마니또 선물 추천기", "선물이 고민인 중학생", "예산(5천원·1만원·2만원)과 친구 취향(귀여움·실용·간식·웃김)을 고르면 선물 3개를 이모지 카드로 추천해줘", "카드마다 추천 이유 한 줄과 [다른 추천] 버튼을 넣어줘", "빨강·초록, 리본과 반짝이"],
+  ["app", "연말 버킷리스트", "방학을 앞둔 나", "하고 싶은 일을 적어 [추가]하고, 다 한 일은 눌러서 체크하게 해줘", "체크한 만큼 진행률 막대가 차오르고 100%가 되면 축하 폭죽이 터지게 해줘", "눈 내리는 밤, 금색 별"],
+  ["app", "올해 감사 상자", "1년을 돌아보는 우리 반 친구들", "감사한 일과 사람을 적고 [넣기]를 누르면 선물 상자에 카드가 쌓이게 해줘", "[열어 보기]를 누르면 카드가 하나씩 뒤집히며 나오고, 모은 개수도 보여줘", "따뜻한 벽난로, 주황·크림색"],
+  ["app", "크리스마스 폴라로이드", "사진을 꾸미고 싶은 친구", "사진 파일을 고르면 폴라로이드 틀 안에 보여 주고, 산타 모자·눈·트리 스티커를 눌러 붙일 수 있게 해줘", "사진 아래에 문구를 적고 [이미지로 저장] 버튼으로 내려받을 수 있게 해줘", "하얀 눈, 빨간 리본"],
 ];
+const isApp = (get) => get("plan_kind", "game") === "app";
 export function buildPrompt(get) {
   const v = (k, d) => (get(k, "").trim() || d);
-  return `${v("plan_hero", "[주인공]")}이(가) 나오는 크리스마스 게임 '${v("plan_name", "[이름]")}'을 HTML 파일 하나로 만들어줘. ${v("plan_ctrl", "[조작 → 결과]")}. ${v("plan_score", "[점수·끝나는 조건]")}. 끝나면 점수와 [다시하기] 버튼을 보여줘. 그림 파일 없이 이모지와 도형으로 그리고, 디자인은 ${v("plan_look", "[분위기·색]")} 느낌으로 꾸며줘.`;
+  if (isApp(get)) return `크리스마스 웹앱을 HTML 파일 하나로 만들어줘. 웹앱 이름은 '${v("plan_name", "[이름]")}', 사용자는 ${v("plan_hero", "[사용자]")}. ${v("plan_ctrl", "[입력·선택 → 결과]")}. ${v("plan_score", "[결과 화면·추가 기능]")}. 버튼은 크고 누르기 쉽게, 그림 파일 없이 이모지와 도형으로 꾸미고, 디자인은 ${v("plan_look", "[분위기·색]")} 느낌으로 해줘.`;
+  return `크리스마스 게임을 HTML 파일 하나로 만들어줘. 게임 이름은 '${v("plan_name", "[이름]")}', 주인공은 ${v("plan_hero", "[주인공]")}. ${v("plan_ctrl", "[조작 → 결과]")}. ${v("plan_score", "[점수·끝나는 조건]")}. 끝나면 점수와 [다시하기] 버튼을 보여줘. 그림 파일 없이 이모지와 도형으로 그리고, 디자인은 ${v("plan_look", "[분위기·색]")} 느낌으로 꾸며줘.`;
 }
 function plan(box, slide, ctx) {
   const out = el("div", { class: "prompt-out" });
   const upd = () => { out.textContent = buildPrompt(ctx.draft.get); };
-  const inputs = PLAN.map(([k, label, ex]) => {
-    const i = el("input", { class: "inp", value: ctx.draft.get(k), placeholder: "예: " + ex, maxlength: 120, oninput: (e) => { ctx.draft.set(k, e.target.value); upd(); } });
-    return el("label", { class: "fld" }, el("span", {}, label), i);
+  const fields = PLAN.map(([k, label, exG, exA, labelA]) => {
+    const i = el("input", { class: "inp", value: ctx.draft.get(k), maxlength: 160, oninput: (e) => { ctx.draft.set(k, e.target.value); upd(); } });
+    const span = el("span", {});
+    return { k, i, set: (app) => { span.textContent = app && labelA ? labelA : label; i.placeholder = "예: " + (app ? exA : exG); }, node: el("label", { class: "fld" }, span, i) };
   });
+  const kinds = el("div", { class: "kinds" });
+  const setKind = (kind, save = true) => {
+    if (save) ctx.draft.set("plan_kind", kind);
+    [...kinds.children].forEach((b) => b.classList.toggle("on", b.dataset.k === kind));
+    fields.forEach((f) => f.set(kind === "app"));
+    upd();
+  };
+  kinds.append(
+    el("button", { class: "kind", "data-k": "game", onclick: () => setKind("game") }, "🎮 게임"),
+    el("button", { class: "kind", "data-k": "app", onclick: () => setKind("app") }, "🎁 생활·기록 웹앱"));
   const fill = () => {
-    const ex = EXAMPLES[Math.floor(Math.random() * EXAMPLES.length)];
-    PLAN.forEach(([k], i) => { ctx.draft.set(k, ex[i]); inputs[i].querySelector("input").value = ex[i]; });
+    const kind = ctx.draft.get("plan_kind", "game");
+    const pool = EXAMPLES.filter((e) => e[0] === kind);
+    const ex = pool[Math.floor(Math.random() * pool.length)];
+    fields.forEach((f, i) => { ctx.draft.set(f.k, ex[i + 1]); f.i.value = ex[i + 1]; });
     upd();
   };
   box.append(
     el("h3", { class: "ph" }, slide.act.type === "prompt" ? "✨ 내 프롬프트" : "📝 3분 기획서"),
-    el("p", { class: "muted" }, slide.act.type === "prompt" ? "기획서를 고치면 프롬프트도 바뀌어요. 복사해서 제미나이에 붙여 넣어요." : "칸을 채우면 아래 프롬프트가 자동으로 완성돼요. 생각이 안 나면 [예시로 채우기]!"),
-    ...inputs,
+    el("p", { class: "muted" }, slide.act.type === "prompt" ? "기획서를 고치면 프롬프트도 바뀌어요. 복사해서 제미나이에 붙여 넣어요." : "종류를 고르고 칸을 채우면 아래 프롬프트가 자동으로 완성돼요. 생각이 안 나면 [예시로 채우기]!"),
+    kinds,
+    ...fields.map((f) => f.node),
     el("div", { class: "row" }, el("b", {}, "🪄 완성된 프롬프트"), el("button", { class: "btn ghost sm", onclick: fill }, "🎲 예시로 채우기")),
     out,
     el("button", { class: "btn primary big w100", onclick: () => copyText(out.textContent) }, "📋 프롬프트 복사하기"),
   );
-  upd();
+  setKind(ctx.draft.get("plan_kind", "game"), false);
 }
 
 // ---------- 제출 ----------
@@ -145,7 +165,7 @@ function build(box, slide, ctx) {
   };
   ta.addEventListener("input", () => ctx.draft.set("code", ta.value));
   ta.addEventListener("paste", () => setTimeout(() => { ctx.draft.set("code", ta.value); run(); }, 50));
-  const title = el("input", { class: "inp", maxlength: 30, placeholder: "게임 이름", value: ctx.draft.get("sub_title") || ctx.draft.get("plan_name"), oninput: (e) => ctx.draft.set("sub_title", e.target.value) });
+  const title = el("input", { class: "inp", maxlength: 30, placeholder: "웹앱 이름", value: ctx.draft.get("sub_title") || ctx.draft.get("plan_name"), oninput: (e) => ctx.draft.set("sub_title", e.target.value) });
   const desc = el("input", { class: "inp", maxlength: 60, placeholder: "한 줄 소개 (예: 스페이스바로 점프! 굴뚝을 피해요)", value: ctx.draft.get("sub_desc"), oninput: (e) => ctx.draft.set("sub_desc", e.target.value) });
   let icon = ctx.draft.get("sub_icon", ICONS[0]);
   const icons = el("div", { class: "icons" }, ICONS.map((i) => el("button", { class: "ico" + (i === icon ? " on" : ""), onclick: (e) => { icon = i; ctx.draft.set("sub_icon", i); [...icons.children].forEach((b) => b.classList.toggle("on", b === e.currentTarget)); } }, i)));
@@ -158,7 +178,7 @@ function build(box, slide, ctx) {
     const code = cleanCode(ta.value);
     if (!/<\w/.test(code)) { toast("코드를 먼저 붙여 넣어 주세요"); return; }
     if (code.length > 600000) { toast("코드가 너무 길어요. 제미나이에게 더 짧게 만들어 달라고 해 보세요"); return; }
-    if (!title.value.trim()) { title.focus(); toast("게임 이름을 적어 주세요"); return; }
+    if (!title.value.trim()) { title.focus(); toast("웹앱 이름을 적어 주세요"); return; }
     btn.disabled = true; btn.textContent = "집 짓는 중…";
     try {
       await setDoc(subRef(ctx.cls, ctx.no), { no: String(ctx.no), title: title.value.trim().slice(0, 30), desc: desc.value.trim().slice(0, 60), icon, code, at: serverTimestamp() });
@@ -169,7 +189,7 @@ function build(box, slide, ctx) {
   box.append(
     el("div", { class: "row" }, el("h3", { class: "ph" }, "🏗️ 내 웹앱 제출"), el("button", { class: "btn ghost sm", onclick: run }, "▶ 미리보기"), el("button", { class: "btn ghost sm", onclick: () => openBig(cleanCode(ta.value)) }, "⤢ 크게")),
     el("div", { class: "build-grid" }, ta, prev),
-    el("label", { class: "fld" }, el("span", {}, "게임 이름"), title),
+    el("label", { class: "fld" }, el("span", {}, "웹앱 이름"), title),
     el("label", { class: "fld" }, el("span", {}, "한 줄 소개"), desc),
     el("div", { class: "fld" }, el("span", {}, "우리 집 간판"), icons),
     btn, status,

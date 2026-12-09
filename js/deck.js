@@ -271,9 +271,11 @@ const OVER   = "앗! 부딪혔어요…"; // ② 메시지
     { id: "q2d", q: "바이브 코딩용 프롬프트로 가장 좋은 것은?", c: ["게임 만들어줘", "재밌는 거", "점프로 장애물 피하고 10점씩 얻는 게임을 HTML 하나로", "코드 짜줘"], a: 2, why: "조작·규칙·형식을 구체적으로 말할수록 원하는 결과가 나와요." },
   ]),
 
-  S("ideas", 1, "어떤 게임을 만들까? 아이디어 8선", `
-    ${head("어떤 웹앱을 만들까? 크리스마스 게임 아이디어 8선", "⏱️ 1분", "amber")}
-    <div class="grid grid-cols-4 gap-3 my-auto text-[14px]">
+  S("ideas", 1, "어떤 웹앱을 만들까? 아이디어 12선", `
+    ${head("어떤 웹앱을 만들까? 크리스마스 아이디어 12선", "⏱️ 1분", "amber")}
+    <div class="my-auto space-y-2">
+      <div class="text-[14px] font-black text-rose-800">🎮 게임 웹앱</div>
+      <div class="grid grid-cols-4 gap-2 text-[13px]">
       ${[
         ["🦌", "루돌프 러너", "점프로 굴뚝·눈사람 피하기, 갈수록 빨라짐"],
         ["🛷", "썰매 선물 받기", "좌우로 움직여 선물 받기, 폭탄 피하기"],
@@ -282,14 +284,24 @@ const OVER   = "앗! 부딪혔어요…"; // ② 메시지
         ["⚡", "산타 퀴즈 배틀", "두 명이 Q·P 키로 먼저 누르기 대결"],
         ["🎶", "캐롤 리듬 게임", "떨어지는 노트에 맞춰 키 누르기"],
         ["🍪", "진저브레드 방탈출", "방 안의 단서를 클릭해 비밀번호 찾기"],
-        ["🎁", "선물 뽑기·추천기", "버튼 한 번에 랜덤 선물·마니또 추첨"],
-      ].map(([e, t, d]) => `<div class="p-3 bg-white rounded-xl border border-gray-200 shadow-sm"><span class="text-3xl">${e}</span><div class="font-black text-[16px] text-[#0f2b1d] mt-1">${t}</div><p class="text-gray-600 mt-1">${d}</p></div>`).join("")}
+        ["🤫", "마니또 추첨기", "본인 제외 랜덤 매칭, 3초 가림막"],
+      ].map(([e, t, d]) => `<div class="px-3 py-2 bg-white rounded-xl border border-gray-200 shadow-sm"><span class="text-2xl">${e}</span> <b class="text-[15px] text-[#0f2b1d]">${t}</b><p class="text-gray-600">${d}</p></div>`).join("")}
+      </div>
+      <div class="text-[14px] font-black text-emerald-800 pt-1">🎁 생활·기록 웹앱</div>
+      <div class="grid grid-cols-4 gap-2 text-[13px]">
+      ${[
+        ["🎁", "마니또 선물 추천기", "예산·취향을 고르면 선물 3개 추천"],
+        ["📅", "연말 버킷리스트", "할 일을 적고 체크하면 진행률이 차오름"],
+        ["💌", "올해 감사 상자", "감사한 일을 카드로 넣고 하나씩 열어 보기"],
+        ["📸", "크리스마스 폴라로이드", "사진에 산타 모자·눈 스티커와 문구 꾸미기"],
+      ].map(([e, t, d]) => `<div class="px-3 py-2 bg-emerald-50 rounded-xl border border-emerald-200 shadow-sm"><span class="text-2xl">${e}</span> <b class="text-[15px] text-[#0f2b1d]">${t}</b><p class="text-gray-600">${d}</p></div>`).join("")}
+      </div>
     </div>
-    ${foot("게임이 아니어도 OK! 기준은 하나: <u>친구가 30초 안에 해 보고 '오!' 할 수 있는가</u>")}
+    ${foot("기준은 하나: <u>친구가 30초 안에 써 보고 '오!' 할 수 있는가</u> · 오른쪽 기획서의 [예시로 채우기]에도 모두 있어요")}
   `),
 
   S("plan", 1, "[활동] 3분 기획", `
-    ${head("[활동] 나만의 게임 3분 기획 → 프롬프트 완성", "⏱️ 6분", "rose")}
+    ${head("[활동] 나만의 웹앱 3분 기획 → 프롬프트 완성", "⏱️ 6분", "rose")}
     <div class="grid grid-cols-5 gap-3 my-auto text-[15px]">
       ${[["1", "이름", "루돌프 굴뚝 점프"], ["2", "주인공·플레이어", "나는 루돌프"], ["3", "조작 → 결과", "스페이스바로 점프해 굴뚝 피하기"], ["4", "점수·끝", "피하면 +10점, 부딪히면 끝"], ["5", "분위기·색", "밤하늘, 눈, 반짝이 조명"]].map(([n, t, e]) => `<div class="p-3 bg-white rounded-2xl border-2 border-amber-300 text-center"><div class="w-8 h-8 mx-auto rounded-full bg-rose-700 text-white font-black flex items-center justify-center">${n}</div><div class="font-black mt-2">${t}</div><div class="text-[13px] text-gray-500 mt-1">예: ${e}</div></div>`).join("")}
     </div>
@@ -314,11 +326,14 @@ const OVER   = "앗! 부딪혔어요…"; // ② 메시지
   `),
 
   S("first", 2, "[활동] 첫 프롬프트로 만들기", `
-    ${head("[활동 1] 첫 번째 프롬프트로 게임 만들기", "⏱️ 10분", "green")}
-    <div class="my-auto space-y-3">
+    ${head("[활동 1] 첫 번째 프롬프트로 웹앱 만들기", "⏱️ 10분", "green")}
+    <div class="my-auto space-y-2">
       <div class="p-4 bg-[#0b2416] text-white rounded-2xl border-2 border-[#d4af37]">
         <div class="text-amber-300 font-black mb-1">📌 기획서를 안 썼다면 이 템플릿을 복사해서 [ ]만 바꿔요</div>
-        <div data-copy class="p-3 bg-[#143d28] rounded-lg font-mono text-[15px] text-emerald-100">"[주인공]이 나오는 크리스마스 [게임 종류] 게임을 HTML 파일 하나로 만들어줘. [조작 방법]으로 움직이고, [점수 얻는 방법]. [끝나는 조건]이 되면 점수와 다시하기 버튼을 보여줘. 그림 파일 없이 이모지와 도형으로 그리고, 디자인은 [분위기·색]으로 꾸며줘."</div>
+        <div class="text-[13px] text-amber-200 font-bold">🎮 게임</div>
+        <div data-copy class="p-2.5 bg-[#143d28] rounded-lg font-mono text-[14px] text-emerald-100">"[주인공]이 나오는 크리스마스 [게임 종류] 게임을 HTML 파일 하나로 만들어줘. [조작 방법]으로 움직이고, [점수 얻는 방법]. [끝나는 조건]이 되면 점수와 다시하기 버튼을 보여줘. 그림 파일 없이 이모지와 도형으로 그리고, 디자인은 [분위기·색]으로 꾸며줘."</div>
+        <div class="text-[13px] text-amber-200 font-bold mt-2">🎁 생활·기록 웹앱</div>
+        <div data-copy class="p-2.5 bg-[#143d28] rounded-lg font-mono text-[14px] text-emerald-100">"[사용자]를 위한 크리스마스 [웹앱 종류] 웹앱을 HTML 파일 하나로 만들어줘. [무엇을 입력·선택]하면 [어떤 결과]가 나오게 해줘. [추가 기능]도 넣어줘. 버튼은 크고 누르기 쉽게, 그림 파일 없이 이모지와 도형으로 꾸미고, 디자인은 [분위기·색]으로 해줘."</div>
       </div>
       <div class="grid grid-cols-2 gap-3">
         ${box("✍️ 기획서를 썼다면", "오른쪽 패널의 <b>내 프롬프트</b>를 복사해서 제미나이에 붙여 넣어요.", "bg-amber-50 border-amber-300")}
