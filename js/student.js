@@ -45,6 +45,8 @@ function ask(user, cur) {
 const SAVE = { typing: "✏️ 쓰는 중…", saving: "💾 저장 중…", saved: "✅ 자동 저장됨", local: "⚠️ 이 컴퓨터에만 저장됨 (인터넷 확인)" };
 
 async function start(cls, no) {
+  if (S.started) return;
+  S.started = true;
   S.cls = cls; S.no = no;
   $("#gate").hidden = true; $("#app").hidden = false;
   $("#me").textContent = `${classInfo(cls).name} ${no}번`;

@@ -25,8 +25,12 @@ function showLogin(msg = "") {
   $("#login-btn").onclick = async () => { try { if (auth.currentUser) await signOut(auth); await googleLogin(); } catch (e) { $("#lmsg").textContent = errMsg(e); } };
 }
 
+let started = false;
 function startApp() {
   $("#login").hidden = true; $("#tapp").hidden = false;
+  // 로그인 상태 알림이 다시 와도(재연결 등) 화면을 두 번 만들지 않습니다. 두 번 만들면 슬라이드가 겹쳐 보였어요.
+  if (started) return;
+  started = true;
   T.stage = makeStage($("#stage"));
   CLASSES.forEach((c) => $("#cls").append(el("option", { value: c.id }, c.name)));
   let saved = localStorage.getItem("vibe-teacher-cls") || CLASSES[0].id;

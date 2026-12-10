@@ -46,6 +46,7 @@ export function errMsg(e) {
 export const SW = 1152, SH = 648;
 export function makeStage(box) {
   box.classList.add("stage");
+  box.querySelectorAll(".stage-root").forEach((r) => r.remove()); // 이전에 만든 슬라이드 층이 남지 않게
   const root = el("div", { class: "stage-root" });
   box.append(root);
   const fit = () => { const s = box.clientWidth / SW; root.style.transform = `scale(${s})`; };
