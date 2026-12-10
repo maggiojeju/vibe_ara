@@ -1,9 +1,9 @@
 // 강사 화면: 슬라이드를 넘기면 그 반 학생 화면이 따라옵니다.
 import { auth, db, googleLogin, onAuthStateChanged, signOut, doc, getDoc, setDoc, deleteDoc, onSnapshot, subRef, collection, query, where, serverTimestamp, sessRef, subCol, quizCol, draftRef } from "./fb.js";
 import { CLASSES, CLS_RE, classInfo } from "./config.js";
-import { SLIDES } from "./deck.js";
+import { SLIDES } from "./deck.js?v=12";
 import { $, $$, el, toast, errMsg, makeStage, renderSlide, snow, codeFrame } from "./ui.js";
-import { renderPanel, openBig, buildPrompt } from "./panel.js";
+import { renderPanel, openBig, buildPrompt } from "./panel.js?v=12";
 import { memDraft } from "./draft.js";
 
 snow($("#snow"));
