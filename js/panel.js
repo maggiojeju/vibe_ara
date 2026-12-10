@@ -1,5 +1,5 @@
 // 학생 화면 오른쪽 활동 패널. 슬라이드의 act.type 에 따라 다른 활동을 그립니다.
-import { el, $, toast, copyText, errMsg, codeFrame, prepCode, cleanCode, debounce, confetti } from "./ui.js";
+import { el, $, toast, copyText, errMsg, codeFrame, prepCode, cleanCode, debounce, confetti, isReact } from "./ui.js";
 import { CLICKER, RUNNER } from "./labs.js";
 import { classInfo } from "./config.js";
 import { db, auth, getDoc, setDoc, onSnapshot, serverTimestamp, quizRef, subRef, subCol } from "./fb.js";
@@ -162,7 +162,12 @@ function build(box, slide, ctx) {
     if (code !== ta.value) { ta.value = code; ctx.draft.set("code", code); }
     prev.innerHTML = "";
     prev.append(code ? codeFrame(code, "run-frame") : el("div", { class: "empty" }, "코드를 붙이면 여기에 웹앱이 나와요"));
+    hint.innerHTML = "";
+    const FIX = "React 말고, CSS와 JavaScript를 모두 넣은 HTML 파일 하나의 전체 코드로 다시 만들어줘.";
+    if (code && isReact(code)) hint.append(el("div", { class: "hint" }, "⚠️ 이 코드는 HTML이 아니라 React 코드예요. 오른쪽에 화면이 안 나오면 제미나이에 이렇게 보내고 새 코드를 붙여요: ", el("b", {}, FIX), " ", el("button", { class: "btn xs", onclick: () => copyText(FIX) }, "📋 복사")));
+    else if (code && !/<\/html>|<\/body>|<\/script>/i.test(code) && code.length > 200) hint.append(el("div", { class: "hint" }, "⚠️ 코드 끝부분이 잘린 것 같아요. 제미나이 코드 창에서 Ctrl+A → Ctrl+C로 전체를 다시 복사해 붙여 보세요."));
   };
+  const hint = el("div", {});
   ta.addEventListener("input", () => ctx.draft.set("code", ta.value));
   ta.addEventListener("paste", () => setTimeout(() => { ctx.draft.set("code", ta.value); run(); }, 50));
   const title = el("input", { class: "inp", maxlength: 30, placeholder: "웹앱 이름", value: ctx.draft.get("sub_title") || ctx.draft.get("plan_name"), oninput: (e) => ctx.draft.set("sub_title", e.target.value) });
@@ -189,6 +194,7 @@ function build(box, slide, ctx) {
   box.append(
     el("div", { class: "row" }, el("h3", { class: "ph" }, "🏗️ 내 웹앱 제출"), el("button", { class: "btn ghost sm", onclick: run }, "▶ 미리보기"), el("button", { class: "btn ghost sm", onclick: () => openBig(cleanCode(ta.value)) }, "⤢ 크게")),
     el("div", { class: "build-grid" }, ta, prev),
+    hint,
     el("label", { class: "fld" }, el("span", {}, "웹앱 이름"), title),
     el("label", { class: "fld" }, el("span", {}, "한 줄 소개"), desc),
     el("div", { class: "fld" }, el("span", {}, "우리 집 간판"), icons),

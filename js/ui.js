@@ -70,11 +70,37 @@ export function renderSlide(root, slide, ctx = {}) {
 export const SANDBOX = "allow-scripts allow-forms allow-modals allow-pointer-lock allow-downloads";
 // sandbox 안에서는 localStorage가 막혀 '최고 점수 저장' 같은 코드가 멈추므로, 임시 저장소로 바꿔 줍니다.
 const SHIM = `<script>(function(){try{window.localStorage.getItem("x")}catch(e){var m={},s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s,configurable:true});Object.defineProperty(window,"sessionStorage",{value:s,configurable:true})}catch(_){}}})();<\/script>`;
+// 제미나이 Canvas가 HTML 대신 React(JSX) 코드를 줄 때가 많습니다. 그런 코드는 브라우저에서 바로 돌도록 감싸 줍니다.
+export function isReact(code) {
+  code = String(code || "");
+  return !/<!doctype|<html[\s>]|<body[\s>]/i.test(code)
+    && (/from\s+['"]react['"]/.test(code) || /export\s+default\s/.test(code) || /\buse(State|Effect|Ref)\s*\(/.test(code));
+}
+function reactWrap(code) {
+  const R = "https://esm.sh/react@18.3.1";
+  let name = "App";
+  let c = code
+    .replace(/^\s*import\s+['"][^'"]+\.css['"];?\s*$/gm, "")
+    .replace(/from\s+['"]react['"]/g, `from "${R}"`)
+    .replace(/from\s+['"]react-dom\/client['"]/g, `from "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1"`)
+    .replace(/from\s+['"]react-dom['"]/g, `from "https://esm.sh/react-dom@18.3.1?deps=react@18.3.1"`)
+    .replace(/from\s+['"]([^'".\/][^'"]*)['"]/g, (m, p) => p.startsWith("https://") ? m : `from "https://esm.sh/${p}?deps=react@18.3.1"`);
+  c = c.replace(/export\s+default\s+function\s+([A-Za-z_$][\w$]*)/, (m, n) => { name = n; return "function " + n; })
+    .replace(/export\s+default\s+function\s*\(/, () => { name = "App"; return "function App("; })
+    .replace(/export\s+default\s+class\s+([A-Za-z_$][\w$]*)/, (m, n) => { name = n; return "class " + n; })
+    .replace(/export\s+default\s+([A-Za-z_$][\w$]*)\s*;?/, (m, n) => { name = n; return ""; });
+  if (!/import\s+React\b/.test(c)) c = `import React from "${R}";\n` + c;
+  const boot = `\nimport { createRoot as __cr } from "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1";\n__cr(document.getElementById("root")).render(React.createElement(${name}));`;
+  const body = (c + boot).replace(/<\/script/gi, "<\\/script");
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script src="https://cdn.tailwindcss.com"><\/script><script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"><\/script></head><body><div id="root"></div><script type="text/babel" data-type="module" data-presets="react">${body}<\/script></body></html>`;
+}
+
 export function prepCode(code) {
   code = String(code || "");
+  if (isReact(code)) code = reactWrap(code);
   // srcdoc 문서는 부모 페이지 주소를 기준으로 상대 경로(img/gift.svg)를 찾습니다.
   const add = SHIM;
-  if (/<head[^>]*>/i.test(code)) return code.replace(/<head[^>]*>/i, (m) => m + add);
+  if (/<head(\s[^>]*)?>/i.test(code)) return code.replace(/<head(\s[^>]*)?>/i, (m) => m + add);
   if (/<html[^>]*>/i.test(code)) return code.replace(/<html[^>]*>/i, (m) => m + add);
   return add + code;
 }
