@@ -21,6 +21,8 @@ export const subRef = (cls, no) => doc(db, "subs", cls, "u", String(no));       
 export const subCol = (cls) => collection(db, "subs", cls, "u");
 export const quizCol = (cls) => collection(db, "quiz", cls, "u");
 export const likeRef = (cls, no, uid) => doc(db, "subs", cls, "u", String(no), "likes", uid);
+export const reviewRef = (cls, no, uid) => doc(db, "subs", cls, "u", String(no), "reviews", uid);
+export const reviewCol = (cls, no) => collection(db, "subs", cls, "u", String(no), "reviews");
 export const likeCol = (cls, no) => collection(db, "subs", cls, "u", String(no), "likes");
 
 export function anon() {

@@ -382,7 +382,7 @@ const OVER   = "앗! 부딪혔어요…"; // ② 메시지
         <div class="text-amber-300 font-black text-xl mb-2">🎉 관람객 미션</div>
         <div class="space-y-2 text-[16px]">
           <div>✅ 친구 집 <b>3곳</b> 이상 방문해서 직접 플레이</div>
-          <div>✅ 재밌었던 집에 <b>❤️ 좋아요</b> 누르기</div>
+          <div>✅ 재밌었던 집에 <b>❤️ 좋아요</b> + <b>💬 리뷰</b>(좋았던 점·아쉬운 점) 남기기</div>
           <div>✅ 내 옆 친구에게 "이거 어떻게 만들었어?" 물어보기</div>
         </div>
       </div>

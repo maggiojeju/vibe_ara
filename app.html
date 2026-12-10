@@ -17,6 +17,23 @@
   button { font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; background: #fff; color: #b71c1c; }
   button.on { background: #e53935; color: #fff; }
   iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+  .main { flex: 1; display: flex; min-height: 0; }
+  .main > iframe, .main > .msg { flex: 1; }
+  #rv { width: 340px; max-width: 90vw; background: #fdfbf7; border-left: 3px solid #d4af37; display: none; flex-direction: column; overflow: auto; }
+  #rv.open { display: flex; }
+  #rv h3 { margin: 0; padding: 10px 14px; background: #fff8e1; color: #165636; font-size: 16px; display: flex; align-items: center; }
+  #rv form { padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; border-bottom: 2px dashed #e0d6b8; }
+  #rv label { font-size: 13px; font-weight: 800; color: #165636; }
+  #rv textarea { font: inherit; font-size: 14px; border: 2px solid #e0d6b8; border-radius: 10px; padding: 6px 8px; resize: vertical; min-height: 48px; }
+  .stars span { font-size: 26px; cursor: pointer; color: #ccc; }
+  .stars span.on { color: #f9a825; }
+  #rv .save { background: #165636; color: #fff; align-self: flex-end; }
+  #rv .note { font-size: 12px; color: #777; }
+  #list { padding: 8px 14px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .card { background: #fff; border: 2px solid #e0d6b8; border-radius: 12px; padding: 8px 10px; font-size: 14px; }
+  .card .h { font-weight: 900; color: #165636; margin-bottom: 2px; }
+  .card .h .s { color: #f9a825; }
+  .card div { white-space: pre-wrap; word-break: break-word; }
   .msg { margin: auto; text-align: center; color: #555; font-size: 18px; }
 </style>
 </head>
@@ -28,8 +45,25 @@
   <span class="grow"></span>
   <span class="url" title="이 집(웹페이지)의 주소">📍 <span id="u"></span></span>
   <button id="like">🤍 좋아요</button>
+  <button id="rvBtn">💬 리뷰</button>
 </div>
-<div id="slot" class="msg">🏠 집 문을 여는 중…</div>
-<script type="module" src="js/app-view.js?v=12"></script>
+<div class="main">
+  <div id="slot" class="msg">🏠 집 문을 여는 중…</div>
+  <aside id="rv">
+    <h3><span class="grow">💬 친구 작품 리뷰</span><button id="rvX" type="button" style="padding:2px 10px">✕</button></h3>
+    <form id="rvF">
+      <label>별점</label>
+      <div class="stars" id="stars"></div>
+      <label for="good">😀 좋았던 점</label>
+      <textarea id="good" maxlength="200" placeholder="예) 점프 소리가 귀엽고 조작이 쉬워요"></textarea>
+      <label for="bad">🤔 아쉬운 점 · 이렇게 바꾸면 좋겠어요</label>
+      <textarea id="bad" maxlength="200" placeholder="예) 장애물이 너무 빨라요. 시작 화면이 있으면 좋겠어요"></textarea>
+      <span class="note" id="rvNote">이름 없이 번호만 보여요. 한 사람당 리뷰 1개(다시 저장하면 수정돼요).</span>
+      <button class="save" type="submit">리뷰 저장</button>
+    </form>
+    <div id="list"></div>
+  </aside>
+</div>
+<script type="module" src="js/app-view.js?v=13"></script>
 </body>
 </html>

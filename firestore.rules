@@ -79,6 +79,18 @@ service cloud.firestore {
         allow create: if signed() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['at']);
         allow delete: if (signed() && request.auth.uid == uid) || isTeacher();
       }
+
+      // 작품 리뷰: 한 사람(기기)당 한 개, 번호만 표시
+      match /reviews/{uid} {
+        allow read: if signed();
+        allow create, update: if signed() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['by', 'star', 'good', 'bad', 'at'])
+          && request.resource.data.by is string && request.resource.data.by.size() <= 3
+          && request.resource.data.star is int && request.resource.data.star >= 0 && request.resource.data.star <= 5
+          && request.resource.data.good is string && request.resource.data.good.size() <= 200
+          && request.resource.data.bad is string && request.resource.data.bad.size() <= 200;
+        allow delete: if (signed() && request.auth.uid == uid) || isTeacher();
+      }
     }
   }
 }

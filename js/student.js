@@ -1,10 +1,10 @@
 // 학생 화면: 선생님이 연 슬라이드까지만 볼 수 있고, 지난 슬라이드로는 돌아갈 수 있어요.
 import { auth, anon, getDoc, setDoc, onSnapshot, serverTimestamp, sessRef, memberRef } from "./fb.js";
 import { CLASSES, CLS_RE, classInfo } from "./config.js";
-import { SLIDES } from "./deck.js?v=12";
+import { SLIDES } from "./deck.js?v=13";
 import { $, el, toast, errMsg, makeStage, renderSlide, snow } from "./ui.js";
 import { makeDraft } from "./draft.js";
-import { renderPanel } from "./panel.js?v=12";
+import { renderPanel } from "./panel.js?v=13";
 
 snow($("#snow"));
 const S = { cls: null, no: null, sess: { current: 0, max: 0 }, view: 0, follow: true, key: "", cleanup: () => {}, draft: null };
