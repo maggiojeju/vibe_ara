@@ -64,7 +64,7 @@ function lab(box, slide, ctx) {
   const ta = el("textarea", { class: "code", spellcheck: false, wrap: "off" });
   ta.value = ctx.draft.get(key, L.code);
   const prev = el("div", { class: "lab-prev" });
-  const run = () => { prev.innerHTML = ""; prev.append(codeFrame(ta.value, "run-frame")); };
+  const run = () => { prev.innerHTML = ""; prev.append(codeFrame(ta.value, "run-frame"), fsButton(prev, () => ta.value)); };
   const autorun = debounce(run, 600);
   ta.addEventListener("input", () => { ctx.draft.set(key, ta.value); autorun(); });
   ta.addEventListener("keydown", (e) => { if (e.key === "Tab") { e.preventDefault(); document.execCommand("insertText", false, "  "); } });
@@ -80,6 +80,16 @@ function lab(box, slide, ctx) {
     el("p", { class: "muted tip" }, "🎮 게임을 하려면 오른쪽 화면을 한 번 클릭해요. 코드를 고치려면 다시 왼쪽 코드를 클릭!"),
   );
   run();
+}
+
+// 미리보기 상자 오른쪽 위에 항상 보이는 '전체 화면' 버튼
+function fsButton(box, getCode) {
+  box.classList.add("has-fs");
+  return el("button", { class: "fs-btn", title: "전체 화면으로 보기 (Esc로 나가기)", onclick: async (e) => {
+    e.stopPropagation();
+    if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+    try { await box.requestFullscreen(); box.querySelector("iframe")?.focus(); } catch { openBig(getCode()); }
+  } }, "⛶ 전체 화면");
 }
 
 export function openBig(code, title = "미리보기") {
@@ -163,6 +173,7 @@ function build(box, slide, ctx) {
     if (code !== ta.value) { ta.value = code; ctx.draft.set("code", code); }
     prev.innerHTML = "";
     prev.append(code ? codeFrame(code, "run-frame", true) : el("div", { class: "empty" }, "코드를 붙이면 여기에 웹앱이 나와요"));
+    if (code) prev.append(fsButton(prev, () => cleanCode(ta.value)));
     hint.innerHTML = "";
     const FIX = "React 말고, CSS와 JavaScript를 모두 넣은 HTML 파일 하나의 전체 코드로 다시 만들어줘.";
     if (code && isReact(code)) hint.append(el("div", { class: "hint" }, "⚠️ 이 코드는 HTML이 아니라 React 코드예요. 오른쪽에 화면이 안 나오면 제미나이에 이렇게 보내고 새 코드를 붙여요: ", el("b", {}, FIX), " ", el("button", { class: "btn xs", onclick: () => copyText(FIX) }, "📋 복사")));
