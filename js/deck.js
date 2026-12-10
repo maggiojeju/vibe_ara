@@ -394,12 +394,6 @@ const OVER   = "앗! 부딪혔어요…"; // ② 메시지
     ${foot("웹페이지(집)들이 모여 웹사이트(마을)가 됐어요. 오늘 우리는 웹사이트를 함께 만든 거예요!")}
   `, { act: { type: "village" } }),
 
-  quizSlide("quiz3", 2, "마무리 퀴즈 ③", "⏱️ 2분", [
-    { id: "q3a", q: "우리 반 마을(웹사이트)과 친구의 집(app.html?…)의 관계는?", c: ["둘 다 브라우저", "웹사이트 안의 웹페이지", "둘 다 인터넷 선", "앱스토어 앱"], a: 1, why: "여러 웹페이지가 묶여 하나의 웹사이트가 돼요." },
-    { id: "q3b", q: "Canvas 미리보기가 하얗게 나올 때 가장 좋은 대처는?", c: ["컴퓨터 끄기", "구체적으로 무엇이 안 되는지 AI에게 말하기", "아무 말 없이 기다리기", "다른 친구 코드 복사"], a: 1, why: "증상을 콕 집어 말하면 AI가 원인을 찾아 고쳐요." },
-    { id: "q3c", q: "바이브 코딩에서 사람이 맡는 가장 중요한 역할은?", c: ["코드 한 줄씩 타자 치기", "아이디어 설계와 결과 확인", "컴퓨터 조립", "아무것도 안 하기"], a: 1, why: "사람은 감독! 무엇을 만들지 정하고 써 보며 고칠 점을 찾아요." },
-  ]),
-
   { id: "end", part: 2, title: "마무리", html: `
   <div class="h-full flex flex-col justify-between p-10 text-center">
     <div class="inline-flex mx-auto items-center gap-1.5 px-5 py-1.5 rounded-full bg-emerald-900 text-amber-300 text-sm font-bold">프로젝트 성공 완료 · 축하합니다!</div>
@@ -413,6 +407,12 @@ const OVER   = "앗! 부딪혔어요…"; // ② 메시지
     </div>
     <div><button data-confetti class="px-8 py-3 bg-rose-700 hover:bg-rose-800 text-white font-black text-lg rounded-xl shadow-lg">🎉 축하 폭죽 터뜨리기!</button></div>
   </div>`, act: { type: "review" }, mount: (root) => { const b = root.querySelector("[data-confetti]"); if (b) b.onclick = () => window.confetti?.({ particleCount: 150, spread: 80, origin: { y: 0.6 } }); } },
+
+  quizSlide("quiz3", 2, "마무리 퀴즈 ③", "⏱️ 2분", [
+    { id: "q3a", q: "우리 반 마을(웹사이트)과 친구의 집(app.html?…)의 관계는?", c: ["둘 다 브라우저", "웹사이트 안의 웹페이지", "둘 다 인터넷 선", "앱스토어 앱"], a: 1, why: "여러 웹페이지가 묶여 하나의 웹사이트가 돼요." },
+    { id: "q3b", q: "Canvas 미리보기가 하얗게 나올 때 가장 좋은 대처는?", c: ["컴퓨터 끄기", "구체적으로 무엇이 안 되는지 AI에게 말하기", "아무 말 없이 기다리기", "다른 친구 코드 복사"], a: 1, why: "증상을 콕 집어 말하면 AI가 원인을 찾아 고쳐요." },
+    { id: "q3c", q: "바이브 코딩에서 사람이 맡는 가장 중요한 역할은?", c: ["코드 한 줄씩 타자 치기", "아이디어 설계와 결과 확인", "컴퓨터 조립", "아무것도 안 하기"], a: 1, why: "사람은 감독! 무엇을 만들지 정하고 써 보며 고칠 점을 찾아요." },
+  ]),
 ];
 
 export const slideIndex = (id) => SLIDES.findIndex((s) => s.id === id);
