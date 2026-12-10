@@ -15,7 +15,7 @@ export const ICONS = ["🎄", "⛄", "🎁", "🦌", "🎅", "🍪", "🔔", "�
 export function renderPanel(box, slide, ctx) {
   box.innerHTML = "";
   const t = slide.act?.type;
-  const fn = { quiz, lab, plan, prompt: plan, build, village, demo }[t];
+  const fn = { quiz, lab, plan, prompt: plan, build, village, demo, review }[t];
   if (!fn) return () => {};
   return fn(box, slide, ctx) || (() => {});
 }
@@ -253,4 +253,40 @@ function demo(box) {
     el("div", { class: "demo-frame" }, el("iframe", { src: "examples/gift-catch.html?v=4", allow: "autoplay", title: "예시 게임" })),
     el("a", { class: "btn ghost w100", href: "examples/gift-catch.html?v=4", target: "_blank" }, "새 탭에서 크게 열기 ↗"),
   );
+}
+
+// ---------- 수업 리뷰 (퀴즈 답 문서의 a.rv_* 칸에 함께 저장) ----------
+function review(box, slide, ctx) {
+  let star = 0;
+  const stars = el("div", { class: "stars" });
+  const drawStars = () => { stars.innerHTML = ""; for (let i = 1; i <= 5; i++) stars.append(el("button", { class: "star" + (i <= star ? " on" : ""), onclick: () => { star = i; drawStars(); } }, "★")); };
+  const good = el("textarea", { class: "inp rv", maxlength: 300, placeholder: "예: 내가 말한 대로 게임이 만들어져서 신기했어요" });
+  const bad = el("textarea", { class: "inp rv", maxlength: 300, placeholder: "예: 시간이 부족해서 더 고치지 못했어요" });
+  const msg = el("div", { class: "sub-status" });
+  const btn = el("button", { class: "btn primary big w100", onclick: async () => {
+    if (ctx.teacher) { toast("시연 화면에서는 저장되지 않아요"); return; }
+    if (!star && !good.value.trim() && !bad.value.trim()) { toast("별점이나 한 줄이라도 적어 주세요"); return; }
+    btn.disabled = true;
+    try {
+      await setDoc(quizRef(ctx.cls, ctx.no), { no: String(ctx.no), at: serverTimestamp(), a: { rv_star: star, rv_good: good.value.trim().slice(0, 300), rv_bad: bad.value.trim().slice(0, 300) } }, { merge: true });
+      msg.textContent = "✅ 고마워요! 리뷰가 선생님께 전달됐어요. 고쳐서 다시 보내도 돼요."; confetti();
+    } catch (e) { toast(errMsg(e)); }
+    btn.disabled = false;
+  } }, "💌 리뷰 보내기");
+  box.append(
+    el("h3", { class: "ph" }, "💌 오늘 수업 한 줄 리뷰"),
+    el("p", { class: "muted" }, "솔직하게 써 주세요. 이름 없이 반·번호만 선생님께 보여요."),
+    el("div", { class: "fld" }, el("span", {}, "오늘 수업 별점"), stars),
+    el("label", { class: "fld" }, el("span", {}, "😀 좋았던 점"), good),
+    el("label", { class: "fld" }, el("span", {}, "🤔 아쉬웠던 점 · 바라는 점"), bad),
+    btn, msg,
+  );
+  drawStars();
+  if (!ctx.teacher) getDoc(quizRef(ctx.cls, ctx.no)).then((s) => {
+    const a = s.exists() ? s.data().a || {} : {};
+    if (a.rv_star) { star = a.rv_star; drawStars(); }
+    if (a.rv_good) good.value = a.rv_good;
+    if (a.rv_bad) bad.value = a.rv_bad;
+    if (a.rv_star || a.rv_good || a.rv_bad) msg.textContent = "✅ 이미 보낸 리뷰예요. 고쳐서 다시 보내도 돼요.";
+  }).catch(() => {});
 }

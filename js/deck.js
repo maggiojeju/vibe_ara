@@ -412,7 +412,7 @@ const OVER   = "앗! 부딪혔어요…"; // ② 메시지
       </div>
     </div>
     <div><button data-confetti class="px-8 py-3 bg-rose-700 hover:bg-rose-800 text-white font-black text-lg rounded-xl shadow-lg">🎉 축하 폭죽 터뜨리기!</button></div>
-  </div>`, mount: (root) => { const b = root.querySelector("[data-confetti]"); if (b) b.onclick = () => window.confetti?.({ particleCount: 150, spread: 80, origin: { y: 0.6 } }); } },
+  </div>`, act: { type: "review" }, mount: (root) => { const b = root.querySelector("[data-confetti]"); if (b) b.onclick = () => window.confetti?.({ particleCount: 150, spread: 80, origin: { y: 0.6 } }); } },
 ];
 
 export const slideIndex = (id) => SLIDES.findIndex((s) => s.id === id);

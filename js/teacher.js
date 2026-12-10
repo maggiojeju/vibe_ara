@@ -127,10 +127,24 @@ function side() {
     tool.append(el("p", {}, `✋ 답한 학생 ${answered}명 / 입장 ${T.members.length}명`),
       el("button", { class: "btn primary w100", onclick: () => setSess({ reveal: { [s.id]: !rev } }) }, rev ? "🙈 정답 다시 숨기기" : "✅ 정답 공개하기"));
   }
-  if (t && t !== "quiz") tool.append(el("button", { class: "btn ghost w100", onclick: () => demo(s) }, "▶ 학생 활동 화면 시연하기"));
+  if (t && t !== "quiz" && t !== "review") tool.append(el("button", { class: "btn ghost w100", onclick: () => demo(s) }, "▶ 학생 활동 화면 시연하기"));
   if (t === "build" || t === "village") {
     const closed = !!T.sess.closed;
     tool.append(el("button", { class: "btn w100 " + (closed ? "gold" : "ghost"), onclick: () => setSess({ closed: !closed }) }, closed ? "🔓 제출 다시 열기" : "⛔ 제출 마감하기"));
+  }
+  if (t === "review") {
+    const rv = T.quiz.filter((r) => r.a && (r.a.rv_star || r.a.rv_good || r.a.rv_bad)).sort((x, y) => x.no - y.no);
+    const st = rv.filter((r) => r.a.rv_star);
+    const avg = st.length ? (st.reduce((n, r) => n + r.a.rv_star, 0) / st.length).toFixed(1) : "-";
+    tool.append(el("p", {}, `💌 리뷰 ${rv.length}명 · 평균 별점 ${avg}`),
+      el("button", { class: "btn ghost w100", onclick: () => {
+        openModal(`${classInfo(T.cls).name} 수업 리뷰 (${rv.length}명, 평균 ${avg}점)`);
+        const body = $("#mbody");
+        if (!rv.length) body.append(el("p", { class: "muted" }, "아직 리뷰가 없어요."));
+        rv.forEach((r) => body.append(el("div", { class: "rv-item" }, el("b", {}, `${r.no}번 ${"★".repeat(r.a.rv_star || 0)}`), r.a.rv_good ? el("div", {}, "😀 " + r.a.rv_good) : null, r.a.rv_bad ? el("div", {}, "🤔 " + r.a.rv_bad) : null)));
+        const csv = "번호,별점,좋았던 점,아쉬운 점\n" + rv.map((r) => [r.no, r.a.rv_star || "", r.a.rv_good || "", r.a.rv_bad || ""].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        body.prepend(el("a", { class: "btn ghost sm", download: `리뷰_${T.cls}.csv`, href: URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })) }, "⬇️ CSV로 내려받기"));
+      } }, "📋 리뷰 모아 보기"));
   }
   if (!t) tool.append(el("p", { class: "muted" }, "이 슬라이드에는 학생 활동이 없어요."));
   box.append(tool);
