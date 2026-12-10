@@ -77,6 +77,7 @@ function lab(box, slide, ctx) {
       el("button", { class: "btn ghost sm", onclick: () => openBig(ta.value) }, "⤢ 크게")),
     checks,
     el("div", { class: "lab-grid" }, ta, prev),
+    el("p", { class: "muted tip" }, "🎮 게임을 하려면 오른쪽 화면을 한 번 클릭해요. 코드를 고치려면 다시 왼쪽 코드를 클릭!"),
   );
   run();
 }
@@ -161,7 +162,7 @@ function build(box, slide, ctx) {
     const code = cleanCode(ta.value);
     if (code !== ta.value) { ta.value = code; ctx.draft.set("code", code); }
     prev.innerHTML = "";
-    prev.append(code ? codeFrame(code, "run-frame") : el("div", { class: "empty" }, "코드를 붙이면 여기에 웹앱이 나와요"));
+    prev.append(code ? codeFrame(code, "run-frame", true) : el("div", { class: "empty" }, "코드를 붙이면 여기에 웹앱이 나와요"));
     hint.innerHTML = "";
     const FIX = "React 말고, CSS와 JavaScript를 모두 넣은 HTML 파일 하나의 전체 코드로 다시 만들어줘.";
     if (code && isReact(code)) hint.append(el("div", { class: "hint" }, "⚠️ 이 코드는 HTML이 아니라 React 코드예요. 오른쪽에 화면이 안 나오면 제미나이에 이렇게 보내고 새 코드를 붙여요: ", el("b", {}, FIX), " ", el("button", { class: "btn xs", onclick: () => copyText(FIX) }, "📋 복사")));
@@ -194,6 +195,7 @@ function build(box, slide, ctx) {
   box.append(
     el("div", { class: "row" }, el("h3", { class: "ph" }, "🏗️ 내 웹앱 제출"), el("button", { class: "btn ghost sm", onclick: run }, "▶ 미리보기"), el("button", { class: "btn ghost sm", onclick: () => openBig(cleanCode(ta.value)) }, "⤢ 크게")),
     el("div", { class: "build-grid" }, ta, prev),
+    el("p", { class: "muted tip" }, "🎮 키보드로 하는 게임은 오른쪽 화면을 한 번 클릭한 뒤 조작해요. 작게 보이면 [⤢ 크게]!"),
     hint,
     el("label", { class: "fld" }, el("span", {}, "웹앱 이름"), title),
     el("label", { class: "fld" }, el("span", {}, "한 줄 소개"), desc),

@@ -69,7 +69,7 @@ export function renderSlide(root, slide, ctx = {}) {
 // ---- 학생 코드 실행: sandbox iframe (같은 출처 아님 → 우리 사이트 로그인·데이터에 접근 못 함) ----
 export const SANDBOX = "allow-scripts allow-forms allow-modals allow-pointer-lock allow-downloads";
 // sandbox 안에서는 localStorage가 막혀 '최고 점수 저장' 같은 코드가 멈추므로, 임시 저장소로 바꿔 줍니다.
-const SHIM = `<script>(function(){try{window.localStorage.getItem("x")}catch(e){var m={},s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s,configurable:true});Object.defineProperty(window,"sessionStorage",{value:s,configurable:true})}catch(_){}}})();<\/script>`;
+const SHIM = `<script>(function(){try{window.localStorage.getItem("x")}catch(e){var m={},s={getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s,configurable:true});Object.defineProperty(window,"sessionStorage",{value:s,configurable:true})}catch(_){}}try{document.cookie}catch(e){var ck="";try{Object.defineProperty(document,"cookie",{get:function(){return ck},set:function(v){ck=String(v).split(";")[0]},configurable:true})}catch(_){}}})();<\/script>`;
 // 제미나이 Canvas가 HTML 대신 React(JSX) 코드를 줄 때가 많습니다. 그런 코드는 브라우저에서 바로 돌도록 감싸 줍니다.
 export function isReact(code) {
   code = String(code || "");
@@ -104,9 +104,12 @@ export function prepCode(code) {
   if (/<html[^>]*>/i.test(code)) return code.replace(/<html[^>]*>/i, (m) => m + add);
   return add + code;
 }
-export function codeFrame(code, cls = "run-frame") {
-  const f = el("iframe", { class: cls, sandbox: SANDBOX, title: "웹앱 미리보기", allow: "fullscreen" });
+export function codeFrame(code, cls = "run-frame", focus = false) {
+  const f = el("iframe", { class: cls, sandbox: SANDBOX, title: "웹앱 미리보기", allow: "fullscreen; autoplay" });
   f.srcdoc = prepCode(code);
+  // 게임은 키보드 입력을 받아야 하므로, 화면이 뜨면 미리보기에 바로 초점을 줍니다.
+  if (focus) f.addEventListener("load", () => { try { f.focus(); f.contentWindow?.focus(); } catch {} });
+  f.addEventListener("mouseenter", () => { if (document.activeElement?.tagName !== "TEXTAREA" && document.activeElement?.tagName !== "INPUT") f.focus(); });
   return f;
 }
 

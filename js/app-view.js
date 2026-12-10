@@ -16,7 +16,7 @@ async function main() {
   document.title = `${d.icon || "🏠"} ${d.title}`;
   $("#t").textContent = `${d.icon || "🏠"} ${d.title}`;
   $("#d").textContent = `${classInfo(cls).name} ${no}번 · ${d.desc || ""}`;
-  const f = codeFrame(d.code, "");
+  const f = codeFrame(d.code, "", true);
   $("#slot").replaceWith(f);
   f.focus();
   let liked = false;
